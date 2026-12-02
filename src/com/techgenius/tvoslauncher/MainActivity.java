@@ -230,6 +230,7 @@ public class MainActivity extends Activity {
     SceneHome sceneHome;
     String activeLang;
     String activeLook;
+    String activeInterfaceFont;
 
     final Runnable shelfUpdate = () -> {
         if (focusedIndex >= 0 && focusedIndex < shown.size()) {
@@ -287,6 +288,7 @@ public class MainActivity extends Activity {
         focusedIndex = Math.max(0, prefs.getInt("last_classic_idx", 0));
         activeLang = I18n.getLang(this);
         activeLook = Scenes.getLook(this);
+        activeInterfaceFont = Ui.getInterfaceFont(this);
 
         android.graphics.Point size = Ui.screen(this);
         screenW = size.x;
@@ -465,7 +467,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (!I18n.getLang(this).equals(activeLang) || !Scenes.getLook(this).equals(activeLook)) {
+        if (!I18n.getLang(this).equals(activeLang) || !Scenes.getLook(this).equals(activeLook)
+                || !Ui.getInterfaceFont(this).equals(activeInterfaceFont)) {
             recreate();
             return;
         }

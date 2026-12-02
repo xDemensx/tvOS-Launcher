@@ -308,10 +308,15 @@ public class SettingsActivity extends Activity {
         sideTitleView.setTextColor(Color.WHITE);
         sideTitleView.setTypeface(Ui.font(this, "display"));
         sideTitleView.setLetterSpacing(-0.022f);
-        Ui.textSize(sideTitleView, 24f);
-        sideTitleView.setSingleLine(true);
+        Ui.textSize(sideTitleView, 20f);
+        sideTitleView.setMaxLines(1);
+        sideTitleView.setEllipsize(TextUtils.TruncateAt.END);
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            sideTitleView.setAutoSizeTextTypeUniformWithConfiguration(
+                    u(16), u(22), Math.max(1, u(0.5f)), android.util.TypedValue.COMPLEX_UNIT_PX);
+        }
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         stLp.setMarginStart(u(16));
         stLp.topMargin = u(10);
         stLp.bottomMargin = u(16);
@@ -1005,6 +1010,10 @@ public class SettingsActivity extends Activity {
                     Scenes.setLook(this, Scenes.LOOK_CLASSIC);
                     selectSection(LOOK_SCENES, true, 1);
                 });
+
+        row(I18n.resourceString(this, R.string.interface_font_title),
+                () -> Ui.interfaceFontLabel(Ui.getInterfaceFont(this)),
+                () -> openSubMenu("interface_font"));
 
         section(I18n.resourceString(SettingsActivity.this, R.string.text_home_screen_widgets));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_home_screen_widget_settings),
@@ -2568,7 +2577,9 @@ public class SettingsActivity extends Activity {
 
     private void renderSubMenu(String subId) {
         if (subId == null) return;
-        if ("dock_style".equals(subId)) {
+        if ("interface_font".equals(subId)) {
+            subMenuInterfaceFont();
+        } else if ("dock_style".equals(subId)) {
             subMenuDockStyle();
         } else if ("dock_size".equals(subId)) {
             subMenuDockSize();
@@ -2701,6 +2712,32 @@ public class SettingsActivity extends Activity {
                 .show();
         Ui.setupDialogEditText(et, dlg);
         et.requestFocus();
+    }
+
+    private void subMenuInterfaceFont() {
+        mainHeadView.setText(I18n.resourceString(this, R.string.interface_font_title));
+        backSubMenuRow();
+        infoNote(I18n.resourceString(this, R.string.interface_font_info));
+        for (String family : Ui.INTERFACE_FONTS) {
+            final String selected = family;
+            int hint = "rubik".equals(family) ? R.string.interface_font_rubik
+                    : "manrope".equals(family) ? R.string.interface_font_manrope
+                    : "inter".equals(family) ? R.string.interface_font_inter : R.string.interface_font_nunito;
+            choiceRow(Ui.interfaceFontLabel(family),
+                    I18n.resourceString(this, hint) + "  \u00B7  "
+                            + I18n.resourceString(this, R.string.interface_font_sample),
+                    family.equals(Ui.getInterfaceFont(this)), () -> {
+                        if (selected.equals(Ui.getInterfaceFont(this))) return;
+                        Ui.setInterfaceFont(this, selected);
+                        getIntent().putExtra("page", "look").putExtra("submenu", "interface_font");
+                        recreate();
+                    });
+            // Every option shows its own real font, including Cyrillic and numbers.
+            LinearLayout option = (LinearLayout) list.getChildAt(list.getChildCount() - 1);
+            LinearLayout texts = (LinearLayout) option.getChildAt(0);
+            ((TextView) texts.getChildAt(0)).setTypeface(Ui.fontForFamily(this, family, "semibold"));
+            ((TextView) texts.getChildAt(1)).setTypeface(Ui.fontForFamily(this, family, "regular"));
+        }
     }
 
     private void subMenuDockStyle() {

@@ -1724,4 +1724,11 @@
     <string name="dock_style_squares_hint">"Компактные значки в текущем стиле tvOS"</string>
     <string name="dock_style_banners">"Широкие плитки"</string>
     <string name="dock_style_banners_hint">"Баннеры приложений со светлой рамкой выбора. Остальные доступны в «Других приложениях»."</string>
+    <string name="interface_font_title">"Шрифт интерфейса"</string>
+    <string name="interface_font_info">"Единый шрифт меню, подписей и виджетов. Большие часы сохраняют свою отдельную настройку."</string>
+    <string name="interface_font_sample">"Кино, музыка, погода 12:48"</string>
+    <string name="interface_font_nunito">"Мягкий и округлый"</string>
+    <string name="interface_font_rubik">"Спокойный и компактный"</string>
+    <string name="interface_font_manrope">"Лёгкий и современный"</string>
+    <string name="interface_font_inter">"Прежний шрифт интерфейса"</string>
 </resources>

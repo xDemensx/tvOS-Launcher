@@ -16,7 +16,7 @@ Requires JDK 17, Python 3 and Android SDK build-tools/platform 34. Use an absolu
 export RELEASE_KEYSTORE=/absolute/path/to/demens-release.jks
 # Set RELEASE_KEYSTORE_PASS privately in the shell; never commit it.
 export RELEASE_KEY_ALIAS=demens-release
-VERSION_CODE=24 VERSION_NAME=2.3.0.6 ./build-fork.sh
+VERSION_CODE=25 VERSION_NAME=2.3.0.7 ./build-fork.sh
 ```
 
 Output: `build/tvos-home.apk`. Keep the signing key and password backed up privately: all future in-place updates require the same key, package name and increasing version code.
@@ -70,3 +70,15 @@ at 1920x1080, confirmed with SurfaceFlinger and screenshots. This is not a succe
 test. The device was returned to 1920x1080 / 320 dpi. Widgets retained the same measured bounds
 while density temporarily changed from 320 to 640 dpi. No system image, root or firmware changes
 were attempted. Bundled scene images themselves remain 1920x1080.
+
+## Interface typography
+
+Settings > Look and scenes > Interface font selects Nunito (default), Rubik, Manrope or Inter.
+Menus, controls, labels and widgets share regular/medium/semibold/bold weights. The choice page
+previews Cyrillic and numbers in each real family; a change rebuilds Settings and Home on return.
+Large-clock styles and their original font assets stay independent and unchanged. Technical
+pairing codes retain monospace; emoji retain system fallback. The 12 new static TTF instances
+(400/500/600/700) are generated from the pinned Google Fonts sources recorded in
+assets/fonts/Interface-fonts-sources.json. Complete Cyrillic and digit coverage was checked for
+each instance. Static fonts avoid dependence on variable-font APIs. SIL OFL licences and
+attributions ship in assets/fonts and NOTICE. No runtime font downloads are used.

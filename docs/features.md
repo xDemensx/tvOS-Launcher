@@ -296,3 +296,14 @@ same 960x540 design grid as Home, including notes/calendar. Widget cards share a
 Scene images retain full 32-bit colour to avoid reduced-colour gradient banding. A 4K Android
 workspace draws text, shapes and outlines at native resolution; bundled 1080p scenes and an
 app's own banner artwork retain their original source detail.
+
+### Fork: interface font
+
+**Settings > Look and scenes > Interface font** offers Nunito (soft/rounded, the new default),
+Rubik, Manrope and the previous Inter family. Each choice previews its own Cyrillic/text/numbers.
+The selected family is shared by launcher menus, settings, labels, dashboard text, RAM ring,
+notes/calendar, search and controls, with regular/medium/semibold/bold weights. Returning Home
+rebuilds the interface when the family changes. The large clock's independent style and its
+font assets are unchanged; technical pairing codes keep their monospaced font. Bundled static
+font files work without downloads or Android variable-font APIs. Font licences/provenance are
+included under assets/fonts and NOTICE.

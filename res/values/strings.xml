@@ -1739,4 +1739,11 @@
     <string name="dock_style_squares_hint">"Compact icons in the current tvOS style"</string>
     <string name="dock_style_banners">"Wide tiles"</string>
     <string name="dock_style_banners_hint">"Wide app banners with a light focus border. Extra apps stay in Other Apps."</string>
+    <string name="interface_font_title">"Interface font"</string>
+    <string name="interface_font_info">"One font for menus, labels and widgets. The large clock keeps its separate font setting."</string>
+    <string name="interface_font_sample">"Cinema, music, weather 12:48"</string>
+    <string name="interface_font_nunito">"Soft and rounded"</string>
+    <string name="interface_font_rubik">"Calm and compact"</string>
+    <string name="interface_font_manrope">"Clean and airy"</string>
+    <string name="interface_font_inter">"Original interface font"</string>
 </resources>

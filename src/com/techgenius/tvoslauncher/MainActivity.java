@@ -4041,7 +4041,7 @@ public class MainActivity extends Activity {
                 Bitmap cIcon = CustomMedia.getCustomAppIcon(this, e.key, e.pkg);
                 if (cIcon != null && !cIcon.isRecycled()) {
                     e.icon = new BitmapDrawable(getResources(), cIcon);
-                    if (!scenesLook) {
+                    if (!scenesLook || Scenes.isWideDock(this)) {
                         e.banner = new BitmapDrawable(getResources(), CustomMedia.buildClassicBannerFromCustomIcon(cIcon, e.color));
                     }
                     continue;
@@ -4173,7 +4173,7 @@ public class MainActivity extends Activity {
                     ? I18n.resourceString(this, R.string.text_settings)
                     : ri.loadLabel(pm).toString();
             e.label = getCustomAppName(this, e.key, e.pkg, e.defaultLabel);
-            e.banner = (leanback && !scenesLook) ? ai.loadBanner(pm) : null;
+            e.banner = (leanback && (!scenesLook || Scenes.isWideDock(this))) ? ai.loadBanner(pm) : null;
             e.icon = ri.loadIcon(pm);
             e.color = tintFrom(e.icon);
             e.system = (ai.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;

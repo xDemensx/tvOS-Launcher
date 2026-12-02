@@ -1734,4 +1734,9 @@
     <string name="spotify_controls_hint">"OK: controls · Back: exit"</string>
     <string name="spotify_command_failed">"Spotify did not accept the command"</string>
     <string name="spotify_not_installed">"Spotify is not installed"</string>
+    <string name="dock_style_title">"Dock style"</string>
+    <string name="dock_style_squares">"Square icons"</string>
+    <string name="dock_style_squares_hint">"Compact icons in the current tvOS style"</string>
+    <string name="dock_style_banners">"Wide tiles"</string>
+    <string name="dock_style_banners_hint">"Wide app banners with a light focus border. Extra apps stay in Other Apps."</string>
 </resources>

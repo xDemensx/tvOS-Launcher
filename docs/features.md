@@ -279,3 +279,12 @@ Only when a TV has none of these screens is the one-time adb command shown.
 
 All sizes are relative to the screen's resolution (a 960×540 design grid), so the layout keeps its
 proportions on 720p, 1080p and 4K and rebuilds itself if the display changes.
+
+### Fork: dock styles
+
+In **Settings > Look and scenes > Dock > Dock style**, choose **Square icons** (the existing
+compact dock, the default) or **Wide tiles** (TV app banners on a glass panel with a white focus
+border). Wide tiles follow the supplied 16:9 reference. Apps without a TV banner show their
+icon and name; custom icons remain supported. Dock size and 1-3 rows work with both styles;
+apps beyond the visible capacity stay reachable through **Other Apps**. Switching styles keeps
+app order and row assignments. This option applies to Night scenes; Classic keeps its app grid.

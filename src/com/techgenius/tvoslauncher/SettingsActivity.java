@@ -1012,6 +1012,11 @@ public class SettingsActivity extends Activity {
                 () -> openSubMenu("home_dashboard"));
 
         section(I18n.resourceString(SettingsActivity.this, R.string.text_dock));
+        if (scenesLook) {
+            row(I18n.resourceString(this, R.string.dock_style_title),
+                    () -> Scenes.dockStyleLabel(this),
+                    () -> openSubMenu("dock_style"));
+        }
         row(I18n.resourceString(SettingsActivity.this, R.string.text_dock_size),
                 () -> Scenes.dockScaleLabel(this),
                 () -> openSubMenu("dock_size"));
@@ -2563,7 +2568,9 @@ public class SettingsActivity extends Activity {
 
     private void renderSubMenu(String subId) {
         if (subId == null) return;
-        if ("dock_size".equals(subId)) {
+        if ("dock_style".equals(subId)) {
+            subMenuDockStyle();
+        } else if ("dock_size".equals(subId)) {
             subMenuDockSize();
         } else if ("home_dashboard".equals(subId)) {
             subMenuHomeDashboard();
@@ -2696,6 +2703,23 @@ public class SettingsActivity extends Activity {
         et.requestFocus();
     }
 
+    private void subMenuDockStyle() {
+        mainHeadView.setText(I18n.resourceString(this, R.string.dock_style_title));
+        backSubMenuRow();
+        choiceRow(I18n.resourceString(this, R.string.dock_style_squares),
+                I18n.resourceString(this, R.string.dock_style_squares_hint),
+                !Scenes.isWideDock(this), () -> {
+                    Scenes.setDockStyle(this, Scenes.DOCK_SQUARES);
+                    rebuildMainRows();
+                });
+        choiceRow(I18n.resourceString(this, R.string.dock_style_banners),
+                I18n.resourceString(this, R.string.dock_style_banners_hint),
+                Scenes.isWideDock(this), () -> {
+                    Scenes.setDockStyle(this, Scenes.DOCK_BANNERS);
+                    rebuildMainRows();
+                });
+    }
+
     private void subMenuDockSize() {
         mainHeadView.setText(I18n.resourceString(SettingsActivity.this, R.string.text_dock_size));
         backSubMenuRow();
@@ -2719,7 +2743,9 @@ public class SettingsActivity extends Activity {
             String sub = capNote + " · " + (diff > 0
                     ? I18n.resourceString(SettingsActivity.this, R.string.settings_dock_larger_sub)
                     : (diff < 0 ? I18n.resourceString(SettingsActivity.this, R.string.text_smaller_more_compact_dock)
-                                : I18n.resourceString(SettingsActivity.this, R.string.text_standard_apple_tvos_dock_size)));
+                                : (Scenes.isWideDock(this)
+                                        ? I18n.resourceString(this, R.string.dock_style_banners)
+                                        : I18n.resourceString(SettingsActivity.this, R.string.text_standard_apple_tvos_dock_size))));
             choiceRow(label, sub, curPct == pct, () -> {
                 Scenes.setDockScalePercent(this, pct);
                 rebuildMainRows();

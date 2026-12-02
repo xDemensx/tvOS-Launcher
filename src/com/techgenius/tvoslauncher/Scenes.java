@@ -364,6 +364,23 @@ public final class Scenes {
         prefs(c).edit().putString("look_mode", LOOK_CLASSIC.equals(look) ? LOOK_CLASSIC : LOOK_SCENES).apply();
     }
 
+    public static final String DOCK_SQUARES = "squares";
+    public static final String DOCK_BANNERS = "banners";
+
+    public static boolean isWideDock(Context c) {
+        return DOCK_BANNERS.equals(prefs(c).getString("dock_style", DOCK_SQUARES));
+    }
+
+    public static void setDockStyle(Context c, String style) {
+        prefs(c).edit().putString("dock_style",
+                DOCK_BANNERS.equals(style) ? DOCK_BANNERS : DOCK_SQUARES).apply();
+    }
+
+    public static String dockStyleLabel(Context c) {
+        return I18n.resourceString(c, isWideDock(c)
+                ? R.string.dock_style_banners : R.string.dock_style_squares);
+    }
+
     public static int getDockScalePercent(Context c) {
         if (c == null) return 100;
         int pct = prefs(c).getInt("dock_scale_pct", 100);

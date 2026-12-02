@@ -1719,4 +1719,9 @@
     <string name="spotify_controls_hint">"OK — управление · Назад — выход"</string>
     <string name="spotify_command_failed">"Не удалось управлять Spotify"</string>
     <string name="spotify_not_installed">"Spotify не установлен"</string>
+    <string name="dock_style_title">"Стиль дока"</string>
+    <string name="dock_style_squares">"Квадратные значки"</string>
+    <string name="dock_style_squares_hint">"Компактные значки в текущем стиле tvOS"</string>
+    <string name="dock_style_banners">"Широкие плитки"</string>
+    <string name="dock_style_banners_hint">"Баннеры приложений со светлой рамкой выбора. Остальные доступны в «Других приложениях»."</string>
 </resources>

@@ -103,14 +103,19 @@ final class SpotifyWidget extends LinearLayout {
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(0, -1, 1);
         ilp.leftMargin = u(10);
         addView(info, ilp);
+        // Reserve the timeline/transport rows first; font metrics must not push buttons outside the card.
+        LinearLayout metadata = new LinearLayout(host);
+        metadata.setOrientation(VERTICAL);
+        metadata.setGravity(Gravity.CENTER_VERTICAL);
+        info.addView(metadata, new LinearLayout.LayoutParams(-1, 0, 1));
         TextView header = label(9, "semibold", 0xE6FFFFFF);
         header.setText("SPOTIFY");
         header.setLetterSpacing(0.06f);
-        info.addView(header);
+        metadata.addView(header);
         title = label(12, "semibold", Color.WHITE);
-        info.addView(title);
+        metadata.addView(title);
         artist = label(10, "regular", 0xBBFFFFFF);
-        info.addView(artist);
+        metadata.addView(artist);
         LinearLayout controls = new LinearLayout(host);
         controls.setOrientation(HORIZONTAL);
         controls.setGravity(Gravity.CENTER_VERTICAL);
@@ -124,12 +129,12 @@ final class SpotifyWidget extends LinearLayout {
             button.setContentDescription(text(labels[i]));
             button.setOnClickListener(v -> command(action));
             button.setFocusable(false);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(u(24), u(24));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(u(22), u(22));
             if (i > 0) lp.leftMargin = u(4);
             controls.addView(button, lp);
         }
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, u(24));
-        clp.topMargin = u(3);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, u(22));
+        clp.topMargin = u(2);
         info.addView(controls, clp);
         progress = new ProgressBar(host, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(1000);
@@ -143,7 +148,7 @@ final class SpotifyWidget extends LinearLayout {
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.leftMargin = u(7);
         timeline.addView(time, tlp);
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, u(15));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, u(14));
         plp.topMargin = u(2);
         info.addView(timeline, info.indexOfChild(controls), plp);
         showEmpty();

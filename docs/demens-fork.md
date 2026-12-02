@@ -16,7 +16,7 @@ Requires JDK 17, Python 3 and Android SDK build-tools/platform 34. Use an absolu
 export RELEASE_KEYSTORE=/absolute/path/to/demens-release.jks
 # Set RELEASE_KEYSTORE_PASS privately in the shell; never commit it.
 export RELEASE_KEY_ALIAS=demens-release
-VERSION_CODE=25 VERSION_NAME=2.3.0.7 ./build-fork.sh
+VERSION_CODE=26 VERSION_NAME=2.3.0.8 ./build-fork.sh
 ```
 
 Output: `build/tvos-home.apk`. Keep the signing key and password backed up privately: all future in-place updates require the same key, package name and increasing version code.
@@ -82,3 +82,8 @@ pairing codes retain monospace; emoji retain system fallback. The 12 new static 
 assets/fonts/Interface-fonts-sources.json. Complete Cyrillic and digit coverage was checked for
 each instance. Static fonts avoid dependence on variable-font APIs. SIL OFL licences and
 attributions ship in assets/fonts and NOTICE. No runtime font downloads are used.
+
+The Spotify card reserves fixed timeline and transport rows below a weighted metadata column.
+This keeps font metrics from pushing the button circles beyond the card content bounds. The
+transport buttons are 22 design units and the timeline is 14; card dimensions and typography
+remain shared with the other dashboard widgets.

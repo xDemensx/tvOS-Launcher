@@ -579,6 +579,7 @@ public class MainActivity extends Activity {
         LocalAdb.ensureKeepAliveWatchdog(this);
         LocalAdb.scheduleKeepAliveRepair(this, 1000L);
         AppUpdater.checkAutoUpdateIfNeeded(this);
+        UpstreamUpdates.automatic(this);
         if (ambientShowcase || (getIntent() != null && "ambient".equals(getIntent().getStringExtra("panel")))) {
             if (getIntent() != null) getIntent().removeExtra("panel");
             enterAmbientShowcase();
@@ -588,6 +589,12 @@ public class MainActivity extends Activity {
             getIntent().removeExtra("lock_from_external");
             enterLockScreen(ext);
         }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && resumed && SetupActivity.done(this)) UpstreamUpdates.notifyIfNeeded(this);
     }
 
     private void ensureTvListingsPermission() {

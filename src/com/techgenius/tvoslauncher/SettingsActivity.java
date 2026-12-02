@@ -2029,7 +2029,7 @@ public class SettingsActivity extends Activity {
     private boolean checkingLatestRelease = false;
 
     void pageUpdates() {
-        section(I18n.resourceString(SettingsActivity.this, R.string.text_updates_22906d));
+        section(I18n.resourceString(this, R.string.fork_updates_section));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_automatic_updates),
                 () -> AppUpdater.isAutoUpdateEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off),
                 () -> {
@@ -2063,6 +2063,27 @@ public class SettingsActivity extends Activity {
 
         infoNote(I18n.resourceString(SettingsActivity.this, R.string.text_checks_github_releases_techgenius1_tvos)
                 .replace("techgenius1/tvOS-Launcher", "xDemensx/tvOS-Launcher"));
+
+        section(I18n.resourceString(this, R.string.upstream_section));
+        infoRow(I18n.resourceString(this, R.string.upstream_base_version),
+                "v" + UpstreamVersion.BASE_VERSION, null);
+        row(I18n.resourceString(this, R.string.upstream_auto_check),
+                () -> I18n.resourceString(this, UpstreamUpdates.enabled(this) ? R.string.status_on : R.string.status_off),
+                () -> {
+                    boolean enabled = !UpstreamUpdates.enabled(this);
+                    UpstreamUpdates.setEnabled(this, enabled);
+                    if (enabled) UpstreamUpdates.checkIfDue(this, success -> {
+                        if (!isFinishing() && !isDestroyed()) refreshAll();
+                    });
+                    refreshAll();
+                });
+        row(I18n.resourceString(this, R.string.upstream_check_now),
+                () -> UpstreamUpdates.summary(this),
+                () -> UpstreamUpdates.manual(this, this::refreshAll));
+        infoNote(I18n.resourceString(this, R.string.upstream_explanation));
+        if (UpstreamUpdates.enabled(this)) UpstreamUpdates.checkIfDue(this, success -> {
+            if (!isFinishing() && !isDestroyed()) refreshAll();
+        });
 
         if (!checkingLatestRelease) {
             checkingLatestRelease = true;

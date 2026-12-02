@@ -1688,4 +1688,20 @@
     <string name="vpn_status_on">VPN вкл.</string>
     <string name="vpn_status_off">VPN выкл.</string>
     <string name="vpn_status_unknown">VPN неизвестен</string>
+    <string name="fork_updates_section">"Наш лаунчер"</string>
+    <string name="upstream_section">"Версии автора"</string>
+    <string name="upstream_base_version">"Основа нашей версии"</string>
+    <string name="upstream_auto_check">"Ежедневные уведомления автора"</string>
+    <string name="upstream_check_now">"Проверить версию автора"</string>
+    <string name="upstream_explanation">"Релизы автора — для информации. Сначала переносим его изменения в наш лаунчер, сохраняя доработки. Обновления для установки приходят из нашего форка."</string>
+    <string name="upstream_notification">"У автора вышла версия %1$s. Подробности: Настройки → Обновления."</string>
+    <string name="upstream_check_failed">"Не удалось проверить. Повторить."</string>
+    <string name="upstream_pending_version">"v%1$s · есть изменения"</string>
+    <string name="upstream_current_version">"v%1$s · учтена"</string>
+    <string name="upstream_available_title">"Новая версия у автора"</string>
+    <string name="upstream_current_title">"У автора нет новых версий"</string>
+    <string name="upstream_pending_detail">"У автора вышла v%1$s. Наш лаунчер основан на v%2$s. Новые изменения пока не перенесены. Ваши доработки остаются в нашей версии; обновляйте её, когда выйдет новый релиз форка."</string>
+    <string name="upstream_current_detail">"Последняя версия автора — v%1$s. Наш лаунчер основан на v%2$s. Более новой версии автора пока нет."</string>
+    <string name="upstream_release_notes">"Открыть релиз автора"</string>
+    <string name="upstream_no_browser">"Нет приложения для открытия страницы релиза."</string>
 </resources>

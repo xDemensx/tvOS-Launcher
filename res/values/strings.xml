@@ -1703,4 +1703,20 @@
     <string name="vpn_status_on">VPN on</string>
     <string name="vpn_status_off">VPN off</string>
     <string name="vpn_status_unknown">VPN unknown</string>
+    <string name="fork_updates_section">"Our launcher"</string>
+    <string name="upstream_section">"Original author"</string>
+    <string name="upstream_base_version">"Based on the original"</string>
+    <string name="upstream_auto_check">"Daily author notifications"</string>
+    <string name="upstream_check_now">"Check the author\'s version"</string>
+    <string name="upstream_explanation">"Author releases are informational. We integrate their changes into our launcher to keep your customizations. Installable updates come from our fork."</string>
+    <string name="upstream_notification">"Author version %1$s is available. See Settings → Updates."</string>
+    <string name="upstream_check_failed">"Could not check. Try again."</string>
+    <string name="upstream_pending_version">"v%1$s · new changes"</string>
+    <string name="upstream_current_version">"v%1$s · included"</string>
+    <string name="upstream_available_title">"New author release"</string>
+    <string name="upstream_current_title">"No new author releases"</string>
+    <string name="upstream_pending_detail">"The author has released v%1$s. Our launcher is based on v%2$s. These changes have not been integrated yet. Your customizations stay in our version; update it when a new fork release is available."</string>
+    <string name="upstream_current_detail">"The author\'s latest release is v%1$s. Our launcher is based on v%2$s. No newer author release is available."</string>
+    <string name="upstream_release_notes">"View author release"</string>
+    <string name="upstream_no_browser">"No app can open the release page."</string>
 </resources>

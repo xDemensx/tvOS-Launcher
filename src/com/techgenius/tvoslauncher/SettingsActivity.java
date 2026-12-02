@@ -2061,7 +2061,8 @@ public class SettingsActivity extends Activity {
                 },
                 null);
 
-        infoNote(I18n.resourceString(SettingsActivity.this, R.string.text_checks_github_releases_techgenius1_tvos));
+        infoNote(I18n.resourceString(SettingsActivity.this, R.string.text_checks_github_releases_techgenius1_tvos)
+                .replace("techgenius1/tvOS-Launcher", "xDemensx/tvOS-Launcher"));
 
         if (!checkingLatestRelease) {
             checkingLatestRelease = true;

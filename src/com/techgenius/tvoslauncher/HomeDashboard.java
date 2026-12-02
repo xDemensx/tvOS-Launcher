@@ -86,6 +86,7 @@ public final class HomeDashboard {
     private static final String KEY_WIDGET_ORDER = "widget_order";
     private static final String KEY_ALL_DEFAULT_V2 = "widgets_all_default_v2";
 
+    public static final String WIDGET_SPOTIFY = "spotify";
     public static final String WIDGET_PRAYER = "prayer";
     public static final String WIDGET_FOOTBALL = "football";
     public static final String WIDGET_RELEASES = "releases";
@@ -99,7 +100,7 @@ public final class HomeDashboard {
     public static final String WIDGET_CLEANUP = "cleanup";
 
     public static final String[] DEFAULT_WIDGET_IDS = {
-        WIDGET_PRAYER, WIDGET_FOOTBALL, WIDGET_RELEASES, WIDGET_WEATHER,
+        WIDGET_SPOTIFY, WIDGET_PRAYER, WIDGET_FOOTBALL, WIDGET_RELEASES, WIDGET_WEATHER,
         WIDGET_CRICKET, WIDGET_NEWS, WIDGET_TOP_MEDIA, WIDGET_CINEMAS,
         WIDGET_NOTES, WIDGET_CALENDAR, WIDGET_CLEANUP
     };
@@ -364,6 +365,8 @@ public final class HomeDashboard {
                 }
             }
         }
+        // A newly added Spotify card starts visible without disturbing existing relative order.
+        if (!out.contains(WIDGET_SPOTIFY)) out.add(0, WIDGET_SPOTIFY);
         for (String def : DEFAULT_WIDGET_IDS) {
             if (!out.contains(def)) {
                 out.add(def);
@@ -388,6 +391,7 @@ public final class HomeDashboard {
     }
 
     public static boolean isWidgetEnabledById(Context c, String id) {
+        if (WIDGET_SPOTIFY.equals(id)) return prefs(c).getBoolean("widget_spotify", true);
         if (WIDGET_PRAYER.equals(id)) return isWidgetPrayerEnabled(c);
         if (WIDGET_FOOTBALL.equals(id)) return isWidgetFootballEnabled(c);
         if (WIDGET_RELEASES.equals(id)) return isWidgetReleasesEnabled(c);
@@ -403,7 +407,8 @@ public final class HomeDashboard {
     }
 
     public static void setWidgetEnabledById(Context c, String id, boolean en) {
-        if (WIDGET_PRAYER.equals(id)) setWidgetPrayerEnabled(c, en);
+        if (WIDGET_SPOTIFY.equals(id)) prefs(c).edit().putBoolean("widget_spotify", en).apply();
+        else if (WIDGET_PRAYER.equals(id)) setWidgetPrayerEnabled(c, en);
         else if (WIDGET_FOOTBALL.equals(id)) setWidgetFootballEnabled(c, en);
         else if (WIDGET_RELEASES.equals(id)) setWidgetReleasesEnabled(c, en);
         else if (WIDGET_WEATHER.equals(id)) setWidgetWeatherEnabled(c, en);
@@ -417,6 +422,7 @@ public final class HomeDashboard {
     }
 
     public static String getWidgetTitleById(Context c, String id) {
+        if (WIDGET_SPOTIFY.equals(id)) return I18n.resourceString(c, R.string.spotify_widget_title);
         if (WIDGET_PRAYER.equals(id)) return I18n.resourceString(c, R.string.text_dash_prayer_times);
         if (WIDGET_FOOTBALL.equals(id)) return I18n.resourceString(c, R.string.text_dash_football);
         if (WIDGET_RELEASES.equals(id)) return I18n.resourceString(c, R.string.text_dash_latest_releases);
@@ -432,6 +438,7 @@ public final class HomeDashboard {
     }
 
     public static String getWidgetEmojiById(String id) {
+        if (WIDGET_SPOTIFY.equals(id)) return "\u266B  ";
         if (WIDGET_PRAYER.equals(id)) return "🕌  ";
         if (WIDGET_FOOTBALL.equals(id)) return "⚽  ";
         if (WIDGET_RELEASES.equals(id)) return "🎬  ";
@@ -511,7 +518,8 @@ public final class HomeDashboard {
     }
 
     public static boolean hasAnyWidgetEnabled(Context c) {
-        return isEnabled(c) && (isWidgetPrayerEnabled(c)
+        return isEnabled(c) && (isWidgetEnabledById(c, WIDGET_SPOTIFY)
+                || isWidgetPrayerEnabled(c)
                 || isWidgetFootballEnabled(c)
                 || isWidgetReleasesEnabled(c)
                 || isWidgetWeatherEnabled(c)
@@ -1027,6 +1035,10 @@ public final class HomeDashboard {
                 }
             };
     private static final java.util.WeakHashMap<View, Runnable> sCardRefreshers = new java.util.WeakHashMap<View, Runnable>();
+
+    static void registerCardRefresher(View card, Runnable refresh) {
+        sCardRefreshers.put(card, refresh);
+    }
 
     public static void refreshCardsInPlace(List<View> cards) {
         if (cards == null) return;
@@ -1641,7 +1653,8 @@ public final class HomeDashboard {
 
     private static View createWidgetCardById(MainActivity host, String id, NavBridge nav) {
         View card = null;
-        if (WIDGET_PRAYER.equals(id)) card = createPrayerWidgetCard(host);
+        if (WIDGET_SPOTIFY.equals(id)) card = SpotifyWidget.create(host);
+        else if (WIDGET_PRAYER.equals(id)) card = createPrayerWidgetCard(host);
         else if (WIDGET_FOOTBALL.equals(id)) card = createFootballWidgetCard(host);
         else if (WIDGET_RELEASES.equals(id)) card = createReleasesWidgetCard(host);
         else if (WIDGET_WEATHER.equals(id)) card = createWeatherWidgetCard(host, nav);

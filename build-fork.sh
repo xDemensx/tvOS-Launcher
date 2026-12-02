@@ -6,8 +6,8 @@ cd "$(dirname "$0")"
 : "${RELEASE_KEYSTORE_PASS:?Set the fork signing password}"
 export RELEASE_KEYSTORE RELEASE_KEYSTORE_PASS
 export RELEASE_KEY_ALIAS="${RELEASE_KEY_ALIAS:-demens-release}"
-export VERSION_CODE="${VERSION_CODE:-21}"
-export VERSION_NAME="${VERSION_NAME:-2.3.0.3}"
+export VERSION_CODE="${VERSION_CODE:-22}"
+export VERSION_NAME="${VERSION_NAME:-2.3.0.4}"
 python3 - <<'PY'
 from pathlib import Path
 import shutil

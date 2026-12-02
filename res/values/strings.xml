@@ -1719,4 +1719,19 @@
     <string name="upstream_current_detail">"The author\'s latest release is v%1$s. Our launcher is based on v%2$s. No newer author release is available."</string>
     <string name="upstream_release_notes">"View author release"</string>
     <string name="upstream_no_browser">"No app can open the release page."</string>
+    <string name="spotify_widget_title">"Spotify mini player"</string>
+    <string name="spotify_previous">"Previous track"</string>
+    <string name="spotify_next">"Next track"</string>
+    <string name="spotify_play">"Play"</string>
+    <string name="spotify_pause">"Pause"</string>
+    <string name="spotify_open">"Open Spotify"</string>
+    <string name="spotify_idle_title">"Play music in Spotify"</string>
+    <string name="spotify_idle_hint">"OK to open Spotify"</string>
+    <string name="spotify_access_title">"Access for the mini player"</string>
+    <string name="spotify_access_hint">"OK to enable media access"</string>
+    <string name="spotify_access_detail">"Android requires notification access to show Spotify tracks and control playback. This system permission also allows the launcher to read notifications. Enable access for tvOS Launcher Demens on the next screen."</string>
+    <string name="spotify_access_action">"Open access settings"</string>
+    <string name="spotify_controls_hint">"OK: controls · Back: exit"</string>
+    <string name="spotify_command_failed">"Spotify did not accept the command"</string>
+    <string name="spotify_not_installed">"Spotify is not installed"</string>
 </resources>

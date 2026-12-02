@@ -16,7 +16,7 @@ Requires JDK 17, Python 3 and Android SDK build-tools/platform 34. Use an absolu
 export RELEASE_KEYSTORE=/absolute/path/to/demens-release.jks
 # Set RELEASE_KEYSTORE_PASS privately in the shell; never commit it.
 export RELEASE_KEY_ALIAS=demens-release
-VERSION_CODE=21 VERSION_NAME=2.3.0.3 ./build-fork.sh
+VERSION_CODE=22 VERSION_NAME=2.3.0.4 ./build-fork.sh
 ```
 
 Output: `build/tvos-home.apk`. Keep the signing key and password backed up privately: all future in-place updates require the same key, package name and increasing version code.
@@ -40,6 +40,16 @@ mkdir -p /tmp/tvos-upstream-tests
 javac --release 11 -d /tmp/tvos-upstream-tests src/com/techgenius/tvoslauncher/UpstreamVersion.java tests/UpstreamVersionTest.java
 java -cp /tmp/tvos-upstream-tests com.techgenius.tvoslauncher.UpstreamVersionTest
 ```
+
+## Spotify mini player
+
+The Spotify widget is added to both home dashboard layouts and the existing enable/move/disable menu. New installations and saved widget lists place it first once; existing widget order is preserved otherwise. Hold OK on the card to move or disable it.
+
+The album cover stays on the left; title/artist, a single progress-and-time row and transport buttons are stacked on the right. The card reads only Spotify media controllers (`com.spotify.tv.android` and `com.spotify.music`), displays the metadata artwork/title/artist, and sends previous, play/pause and next commands to that exact controller. The fourth button opens Spotify. Unsupported transport actions appear dimmed and are not dispatched. If Spotify has no active session, the card offers to open Spotify instead of controlling another app. Cover images come from Android media metadata. An artwork URI takes precedence over generic app-icon bitmaps; otherwise the card falls back to a notification large icon or metadata bitmap. When Spotify supplies a URI, the widget loads bounded HTTPS/content artwork on a background executor, samples it to at most 256 pixels and keeps a small memory cache. It never uses the Spotify Web API or asks for account credentials.
+
+With the card selected, press OK to enter its controls, Left/Right to choose a button, and OK to activate it. The card retains Android focus and draws the selected button white, avoiding nested-focus loss in the launcher. Back exits to the card; Up/Down return to normal dashboard navigation. The timer advances once a second only while the widget is visible and Spotify is playing; on pause/hidden/detach it stops. Session listeners and controller callbacks are released when hidden or detached.
+
+Android requires notification-listener access for media-session control. Without access, the card explains the system permission and opens the existing on-screen access flow. No additional permission is silently granted by the widget. Listening on Spotify Connect from another playback device may not appear in the TV's local media session.
 
 ## Validation
 

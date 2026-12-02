@@ -34,6 +34,49 @@ final class Glyphs {
         RectF r = new RectF();
         Path path = new Path();
         switch (name) {
+            case "play":
+                p.setStyle(Paint.Style.FILL);
+                path.moveTo(s * 0.30f, s * 0.16f);
+                path.lineTo(s * 0.82f, m);
+                path.lineTo(s * 0.30f, s * 0.84f);
+                path.close();
+                c.drawPath(path, p);
+                break;
+            case "pause":
+                p.setStyle(Paint.Style.FILL);
+                c.drawRoundRect(s * 0.24f, s * 0.18f, s * 0.42f, s * 0.82f, s * 0.04f, s * 0.04f, p);
+                c.drawRoundRect(s * 0.58f, s * 0.18f, s * 0.76f, s * 0.82f, s * 0.04f, s * 0.04f, p);
+                break;
+            case "skip_previous":
+            case "skip_next": {
+                boolean previous = "skip_previous".equals(name);
+                c.save();
+                if (previous) { c.translate(s, 0); c.scale(-1, 1); }
+                p.setStyle(Paint.Style.FILL);
+                path.moveTo(s * 0.18f, s * 0.20f);
+                path.lineTo(s * 0.68f, m);
+                path.lineTo(s * 0.18f, s * 0.80f);
+                path.close();
+                c.drawPath(path, p);
+                c.drawRoundRect(s * 0.72f, s * 0.20f, s * 0.84f, s * 0.80f, s * 0.03f, s * 0.03f, p);
+                c.restore();
+                break;
+            }
+            case "music":
+                c.drawLine(s * 0.40f, s * 0.24f, s * 0.80f, s * 0.15f, p);
+                c.drawLine(s * 0.40f, s * 0.24f, s * 0.40f, s * 0.75f, p);
+                c.drawLine(s * 0.80f, s * 0.15f, s * 0.80f, s * 0.65f, p);
+                p.setStyle(Paint.Style.FILL);
+                c.drawOval(s * 0.16f, s * 0.64f, s * 0.43f, s * 0.86f, p);
+                c.drawOval(s * 0.56f, s * 0.54f, s * 0.83f, s * 0.76f, p);
+                break;
+            case "spotify_open":
+                r.set(s * 0.16f, s * 0.16f, s * 0.84f, s * 0.84f);
+                c.drawRoundRect(r, s * 0.12f, s * 0.12f, p);
+                c.drawLine(s * 0.38f, s * 0.62f, s * 0.65f, s * 0.35f, p);
+                c.drawLine(s * 0.44f, s * 0.35f, s * 0.65f, s * 0.35f, p);
+                c.drawLine(s * 0.65f, s * 0.35f, s * 0.65f, s * 0.56f, p);
+                break;
             case "power":
                 r.set(s * 0.18f, s * 0.2f, s * 0.82f, s * 0.84f);
                 c.drawArc(r, -60, 300, false, p);

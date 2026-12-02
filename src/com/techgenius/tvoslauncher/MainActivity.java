@@ -3978,6 +3978,7 @@ public class MainActivity extends Activity {
             if (sceneHome.dispatchKey(ev)) return true;
             return super.dispatchKeyEvent(ev);
         }
+        if (SpotifyWidget.handleRemote(this, ev)) return true;
         if (Scenes.isScenesLook(this) && sceneHome != null) {
             if (sceneHome.dispatchKey(ev)) return true;
             return super.dispatchKeyEvent(ev);

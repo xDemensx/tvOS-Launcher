@@ -16,7 +16,7 @@ Requires JDK 17, Python 3 and Android SDK build-tools/platform 34. Use an absolu
 export RELEASE_KEYSTORE=/absolute/path/to/demens-release.jks
 # Set RELEASE_KEYSTORE_PASS privately in the shell; never commit it.
 export RELEASE_KEY_ALIAS=demens-release
-VERSION_CODE=22 VERSION_NAME=2.3.0.4 ./build-fork.sh
+VERSION_CODE=24 VERSION_NAME=2.3.0.6 ./build-fork.sh
 ```
 
 Output: `build/tvos-home.apk`. Keep the signing key and password backed up privately: all future in-place updates require the same key, package name and increasing version code.
@@ -54,3 +54,19 @@ Android requires notification-listener access for media-session control. Without
 ## Validation
 
 Built with Android SDK 34 and JDK 17. APK signature and separate package identity verified. Device checks target Xiaomi MiTV-AFMU0 on Android 14. See the pull request for actual observed results and remaining checks. Android 9/12 and alternate display resolutions require additional devices; those checks have not been performed.
+
+## Compact dock and resolution-independent widgets
+
+Wide banners use a compact 112x63 design-unit frame, smaller spacing and a translucent gradient
+panel. Dashboard geometry and text use Ui's 960x540 grid instead of Android density/SP; this also
+covers notes/calendar typography and the RAM ring. Cards use shared 282x96 dimensions, 12-unit
+gaps/radii, matching vertical padding and a thinner focus border. Scene images decode to ARGB_8888
+so sky gradients keep their source colour precision.
+
+On the tested Xiaomi MiTV-AFMU0 / Android 14 device, the HDMI output is 3840x2160 but the system
+reports `ro.surface_flinger.max_graphics_width=1920` and `max_graphics_height=1080`. Both resetting
+and explicitly requesting a 3840x2160 Android workspace left the launcher buffer and framebuffer
+at 1920x1080, confirmed with SurfaceFlinger and screenshots. This is not a successful native-4K
+test. The device was returned to 1920x1080 / 320 dpi. Widgets retained the same measured bounds
+while density temporarily changed from 320 to 640 dpi. No system image, root or firmware changes
+were attempted. Bundled scene images themselves remain 1920x1080.

@@ -288,3 +288,11 @@ border). Wide tiles follow the supplied 16:9 reference. Apps without a TV banner
 icon and name; custom icons remain supported. Dock size and 1-3 rows work with both styles;
 apps beyond the visible capacity stay reachable through **Other Apps**. Switching styles keeps
 app order and row assignments. This option applies to Night scenes; Classic keeps its app grid.
+
+The wide dock uses compact 112x63 design-unit banners, smaller gaps/padding and a transparent
+panel so the wallpaper stays visible. All dashboard widget dimensions and text sizes use the
+same 960x540 design grid as Home, including notes/calendar. Widget cards share a 282x96 frame
+(up to four cards, reduced to fit); their padding, corner radius and focus border are uniform.
+Scene images retain full 32-bit colour to avoid reduced-colour gradient banding. A 4K Android
+workspace draws text, shapes and outlines at native resolution; bundled 1080p scenes and an
+app's own banner artwork retain their original source detail.

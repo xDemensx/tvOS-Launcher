@@ -566,7 +566,7 @@ final class SceneHome {
         int dockClearTop = getDockClearTopPx();
         // Widget cards are taller than CW cards (6dp top pad + 96dp card height = 102dp visual bottom).
         // Reserve 14dp clean breathing space above the dock (and above the app title tooltip when shown).
-        int widgetVisualH = dp(102);
+        int widgetVisualH = dp(HomeDashboard.CARD_HEIGHT + 6);
         int desiredGap = dp(14);
         int defaultTop = dp(SHELF_TOP_DP) - dp(2);
         return Math.max(dp(166), Math.min(defaultTop, dockClearTop - desiredGap - widgetVisualH));
@@ -1911,13 +1911,20 @@ final class SceneHome {
         DockMetrics metrics = new DockMetrics(host, Scenes.getDockScalePercent(host));
         int tileGap = metrics.gap;
         dockBox.setPadding(metrics.padH, metrics.padV, metrics.padH, metrics.padV);
-        MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
-                Scenes.isWideDock(host) ? dp(14) : dp(23),
-                Scenes.isWideDock(host) ? 0x33FFFFFF : 0x541E141C,
-                host.glassSource, host.screenW, host.screenH, host.unit);
-        glass.lens = dp(10);
-        glass.rimStrength = Scenes.isWideDock(host) ? 0.6f : 0.38f;
-        dockBox.setBackground(glass);
+        if (Scenes.isWideDock(host)) {
+            // A transparent rim leaves the scene visible instead of baking a solid blurred slab.
+            GradientDrawable panel = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0x28FFFFFF, 0x18101820});
+            panel.setCornerRadius(dp(12));
+            panel.setStroke(Math.max(1, dp(0.7f)), 0x38FFFFFF);
+            dockBox.setBackground(panel);
+        } else {
+            MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+                    dp(23), 0x541E141C, host.glassSource, host.screenW, host.screenH, host.unit);
+            glass.lens = dp(10);
+            glass.rimStrength = 0.38f;
+            dockBox.setBackground(glass);
+        }
         int cols = metrics.cols;
         currentDockCols = cols;
         int dockRows = Scenes.getDockRows(host);
@@ -2082,7 +2089,7 @@ final class SceneHome {
         tile.setPivotX(width / 2f);
         tile.setPivotY(height / 2f);
         boolean wide = Scenes.isWideDock(host);
-        float rad = Math.max(dp(5), Math.round(dp(wide ? 9 : 13) * scale));
+        float rad = Math.max(dp(4), Math.round(dp(wide ? 7 : 13) * scale));
 
         boolean isGear = GEAR_KEY.equals(a.key);
         boolean isMore = MORE_KEY.equals(a.key);
@@ -2147,7 +2154,7 @@ final class SceneHome {
             tile.addView(iv, host.match());
         }
 
-        Drawable focusRing = createIconFocusRingDrawable(rad, dp(2.2f), !wide && whiteCorners);
+        Drawable focusRing = createIconFocusRingDrawable(rad, dp(wide ? 1.6f : 2.2f), !wide && whiteCorners);
 
         tile.setOnFocusChangeListener((v, has) -> {
             WatchPopup popup = isGear || isMore ? null : watchPopupFor(a.pkg);
@@ -2219,7 +2226,7 @@ final class SceneHome {
     private void buildBannerTile(FrameLayout tile, MainActivity.AppEntry app,
             boolean gear, boolean more, float radius, float scale) {
         GradientDrawable background = new GradientDrawable();
-        background.setColor(gear || more ? 0xFF292D34 : 0xFF141519);
+        background.setColor(gear || more ? 0xA6222730 : 0xFF141519);
         background.setCornerRadius(radius);
         tile.setBackground(background);
         tile.setOutlineProvider(host.roundedOutline(new float[]{radius}));
@@ -2338,12 +2345,14 @@ final class SceneHome {
             float u = Ui.unit(context);
             float scale = Math.max(50, Math.min(150, scalePct)) / 100f;
             boolean wide = Scenes.isWideDock(context);
-            // Reference supplied by the user: 264 x 148 px cards on a 1920 x 1080 screen.
-            tileW = Math.round((wide ? 132f : 54f) * u * scale);
-            tileH = Math.round((wide ? 74f : 54f) * u * scale);
-            gap = Math.max(Math.round(4f * u), Math.round(10f * u * scale));
-            padH = Math.max(Math.round(8f * u), Math.round(13f * u * scale));
-            padV = Math.max(Math.round(6f * u), Math.round(10f * u * scale));
+            // Keep the reference's 16:9 banners, with a lower, more compact dock on a 960x540 grid.
+            tileW = Math.round((wide ? 112f : 54f) * u * scale);
+            tileH = Math.round((wide ? 63f : 54f) * u * scale);
+            gap = Math.max(Math.round(4f * u), Math.round((wide ? 8f : 10f) * u * scale));
+            padH = Math.max(Math.round((wide ? 6f : 8f) * u),
+                    Math.round((wide ? 8f : 13f) * u * scale));
+            padV = Math.max(Math.round((wide ? 4f : 6f) * u),
+                    Math.round((wide ? 6f : 10f) * u * scale));
             available = Ui.screen(context).x - Math.round((wide ? 64f : 72f) * u) - 2 * padH;
             cols = Math.min(12, Math.max(wide ? 3 : 4, (available + gap) / (tileW + gap)));
         }

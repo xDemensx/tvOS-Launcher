@@ -19,7 +19,6 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -1471,8 +1470,13 @@ public final class HomeDashboard {
     // 3. DASHBOARD ROW UI BUILDER
     // =========================================================================
 
+    static final int CARD_WIDTH = 282;
+    static final int CARD_HEIGHT = 96;
+    private static final int CARD_GAP = 12;
+
+    /** Match Home's design grid so TV density overrides cannot resize only the widgets. */
     private static int dp(Context c, int v) {
-        return Math.round(v * c.getResources().getDisplayMetrics().density);
+        return Ui.px(c, v);
     }
 
     public interface NavBridge {
@@ -1568,15 +1572,15 @@ public final class HomeDashboard {
             outCards.addAll(cards);
         }
 
-        int screenW = host.getResources().getDisplayMetrics().widthPixels;
+        int screenW = host.screenW;
         int sidePad = dp(host, 48);
-        int gap = dp(host, 14);
+        int gap = dp(host, CARD_GAP);
         int count = Math.max(1, cards.size());
         int totalAvailW = screenW - sidePad * 2 - gap * (Math.min(4, count) - 1);
         int cardW = count <= 4
-                ? Math.min(dp(host, 290), Math.max(dp(host, 180), totalAvailW / count))
+                ? Math.min(dp(host, CARD_WIDTH), Math.max(dp(host, 180), totalAvailW / count))
                 : dp(host, 252);
-        int cardH = dp(host, 96);
+        int cardH = dp(host, CARD_HEIGHT);
 
         for (int i = 0; i < cards.size(); i++) {
             final int idx = i;
@@ -1710,7 +1714,7 @@ public final class HomeDashboard {
                 });
             }
         };
-        float r = dp(host, 15);
+        float r = dp(host, 12);
         MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
                 r, 0x5C1E141C, host.glassSource, host.screenW, host.screenH, host.unit);
         glass.lens = dp(host, 6);
@@ -1720,11 +1724,11 @@ public final class HomeDashboard {
         final GradientDrawable focusRing = new GradientDrawable();
         focusRing.setCornerRadius(r);
         focusRing.setColor(Color.TRANSPARENT);
-        focusRing.setStroke(dp(host, 2), Color.WHITE);
+        focusRing.setStroke(Ui.px(host, 1.5f), Color.WHITE);
 
         card.setFocusable(true);
         card.setFocusableInTouchMode(false);
-        card.setPadding(dp(host, 12), dp(host, 8), dp(host, 12), dp(host, 8));
+        card.setPadding(dp(host, 12), dp(host, 6), dp(host, 12), dp(host, 6));
         card.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override
             public void onFocusChange(View v, boolean hasFocus) {
@@ -1749,7 +1753,7 @@ public final class HomeDashboard {
         }
         headerTitle.setText(text.toUpperCase(I18n.locale(host)));
         headerTitle.setTextColor(0xE6FFFFFF);
-        headerTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        Ui.textSize(headerTitle, 9f);
         headerTitle.setTypeface(Ui.font(host, "semibold"));
         headerTitle.setLetterSpacing(0.06f);
         headerTitle.setSingleLine(true);
@@ -1780,7 +1784,7 @@ public final class HomeDashboard {
 
         final TextView cityTv = new TextView(host);
         cityTv.setTextColor(0x88FFFFFF);
-        cityTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        Ui.textSize(cityTv, 9f);
         cityTv.setSingleLine(true);
         cityTv.setEllipsize(TextUtils.TruncateAt.END);
         head.addView(cityTv);
@@ -1791,7 +1795,7 @@ public final class HomeDashboard {
         // Next prayer + countdown row
         final TextView nextPrayerTv = new TextView(host);
         nextPrayerTv.setTextColor(Color.WHITE);
-        nextPrayerTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        Ui.textSize(nextPrayerTv, 12.5f);
         nextPrayerTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         nextPrayerTv.setSingleLine(true);
         nextPrayerTv.setEllipsize(TextUtils.TruncateAt.END);
@@ -1802,7 +1806,7 @@ public final class HomeDashboard {
 
         final TextView countdownTv = new TextView(host);
         countdownTv.setTextColor(0xB8FFFFFF);
-        countdownTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.8f);
+        Ui.textSize(countdownTv, 9.8f);
         countdownTv.setSingleLine(true);
         col.addView(countdownTv);
 
@@ -1853,14 +1857,14 @@ public final class HomeDashboard {
                     TextView lbl = new TextView(host);
                     String shortName = labels[i].length() > 3 ? labels[i].substring(0, 3) : labels[i];
                     lbl.setText(shortName);
-                    lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8f);
+                    Ui.textSize(lbl, 8f);
                     lbl.setTextColor(isNext ? 0xFF34D399 : 0x77FFFFFF);
                     lbl.setTypeface(Typeface.create("sans-serif", isNext ? Typeface.BOLD : Typeface.NORMAL));
                     cell.addView(lbl);
 
                     TextView tm = new TextView(host);
                     tm.setText(times[i]);
-                    tm.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+                    Ui.textSize(tm, 8.5f);
                     tm.setTextColor(isNext ? Color.WHITE : 0xAAFFFFFF);
                     tm.setTypeface(Typeface.create("sans-serif-medium", isNext ? Typeface.BOLD : Typeface.NORMAL));
                     cell.addView(tm);
@@ -1914,7 +1918,7 @@ public final class HomeDashboard {
 
         final TextView badgeTv = new TextView(host);
         badgeTv.setTextColor(0xFF34D399);
-        badgeTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        Ui.textSize(badgeTv, 8.5f);
         badgeTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         head.addView(badgeTv);
 
@@ -1947,7 +1951,7 @@ public final class HomeDashboard {
                     empty.setText(I18n.resourceString(host,
                             fetchedOnce[0] ? R.string.text_football_no_matches : R.string.text_football_loading));
                     empty.setTextColor(0x99FFFFFF);
-                    empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+                    Ui.textSize(empty, 11f);
                     matchRows.addView(empty);
                     return;
                 }
@@ -1996,7 +2000,7 @@ public final class HomeDashboard {
                     String prefix = m.isFav ? "★ " : "";
                     teams.setText(prefix + m.homeTeam + " - " + m.awayTeam);
                     teams.setTextColor(m.isFav ? 0xFFFDE047 : Color.WHITE);
-                    teams.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.2f);
+                    Ui.textSize(teams, 10.2f);
                     teams.setTypeface(Typeface.create("sans-serif-medium", i == 0 ? Typeface.BOLD : Typeface.NORMAL));
                     teams.setSingleLine(true);
                     teams.setEllipsize(TextUtils.TruncateAt.END);
@@ -2019,7 +2023,7 @@ public final class HomeDashboard {
                         right.setText(m.statusText != null && !m.statusText.isEmpty() ? m.statusText : "VS");
                         right.setTextColor(0x99FFFFFF);
                     }
-                    right.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.8f);
+                    Ui.textSize(right, 9.8f);
                     right.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
                     LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -2095,7 +2099,7 @@ public final class HomeDashboard {
 
         final TextView countryBadgeTv = new TextView(host);
         countryBadgeTv.setTextColor(0x88FFFFFF);
-        countryBadgeTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        Ui.textSize(countryBadgeTv, 8.5f);
         countryBadgeTv.setSingleLine(true);
         head.addView(countryBadgeTv);
 
@@ -2104,7 +2108,7 @@ public final class HomeDashboard {
 
         final TextView titleTv = new TextView(host);
         titleTv.setTextColor(Color.WHITE);
-        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        Ui.textSize(titleTv, 12f);
         titleTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         titleTv.setMaxLines(2);
         titleTv.setEllipsize(TextUtils.TruncateAt.END);
@@ -2115,7 +2119,7 @@ public final class HomeDashboard {
 
         final TextView metaTv = new TextView(host);
         metaTv.setTextColor(0xB8FFFFFF);
-        metaTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.8f);
+        Ui.textSize(metaTv, 9.8f);
         metaTv.setSingleLine(true);
         metaTv.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams mtlp = new LinearLayout.LayoutParams(
@@ -2229,7 +2233,7 @@ public final class HomeDashboard {
 
         final TextView cityTv = new TextView(host);
         cityTv.setTextColor(0x88FFFFFF);
-        cityTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        Ui.textSize(cityTv, 9f);
         cityTv.setSingleLine(true);
         cityTv.setEllipsize(TextUtils.TruncateAt.END);
         head.addView(cityTv);
@@ -2251,7 +2255,7 @@ public final class HomeDashboard {
         TextView todayLabelTv = new TextView(host);
         todayLabelTv.setText(I18n.resourceString(host, R.string.text_today));
         todayLabelTv.setTextColor(0x99FFFFFF);
-        todayLabelTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        Ui.textSize(todayLabelTv, 8.5f);
         todayLabelTv.setSingleLine(true);
         todayCol.addView(todayLabelTv);
 
@@ -2272,14 +2276,14 @@ public final class HomeDashboard {
 
         final TextView tempTv = new TextView(host);
         tempTv.setTextColor(Color.WHITE);
-        tempTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16.5f);
+        Ui.textSize(tempTv, 16.5f);
         tempTv.setTypeface(Typeface.create("sans-serif-light", Typeface.BOLD));
         tempTv.setSingleLine(true);
         tCol.addView(tempTv);
 
         final TextView condTv = new TextView(host);
         condTv.setTextColor(0xCCFFFFFF);
-        condTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        Ui.textSize(condTv, 9f);
         condTv.setSingleLine(true);
         condTv.setEllipsize(TextUtils.TruncateAt.END);
         tCol.addView(condTv);
@@ -2303,7 +2307,7 @@ public final class HomeDashboard {
         TextView tomLabelTv = new TextView(host);
         tomLabelTv.setText(I18n.resourceString(host, R.string.text_tomorrow_short));
         tomLabelTv.setTextColor(0x99FFFFFF);
-        tomLabelTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        Ui.textSize(tomLabelTv, 8.5f);
         tomLabelTv.setSingleLine(true);
         tomCol.addView(tomLabelTv);
 
@@ -2324,14 +2328,14 @@ public final class HomeDashboard {
 
         final TextView tomTempTv = new TextView(host);
         tomTempTv.setTextColor(Color.WHITE);
-        tomTempTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16.5f);
+        Ui.textSize(tomTempTv, 16.5f);
         tomTempTv.setTypeface(Typeface.create("sans-serif-light", Typeface.BOLD));
         tomTempTv.setSingleLine(true);
         tomTCol.addView(tomTempTv);
 
         final TextView tomCondTv = new TextView(host);
         tomCondTv.setTextColor(0xCCFFFFFF);
-        tomCondTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        Ui.textSize(tomCondTv, 9f);
         tomCondTv.setSingleLine(true);
         tomCondTv.setEllipsize(TextUtils.TruncateAt.END);
         tomTCol.addView(tomCondTv);
@@ -2514,7 +2518,7 @@ public final class HomeDashboard {
 
         final TextView badgeTv = new TextView(host);
         badgeTv.setTextColor(0xFF4ADE80);
-        badgeTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        Ui.textSize(badgeTv, 8.5f);
         badgeTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         head.addView(badgeTv);
 
@@ -2542,7 +2546,7 @@ public final class HomeDashboard {
                     TextView tv = new TextView(host);
                     tv.setText(I18n.resourceString(host, R.string.text_loading_cricket_scores));
                     tv.setTextColor(0x99FFFFFF);
-                    tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+                    Ui.textSize(tv, 10.5f);
                     rowsBox.addView(tv);
                     return;
                 }
@@ -2560,7 +2564,7 @@ public final class HomeDashboard {
                 t1.setText(m.team1 + (m.score1.isEmpty() ? "" : ("  " + m.score1))
                         + "   vs   " + m.team2 + (m.score2.isEmpty() ? "" : ("  " + m.score2)));
                 t1.setTextColor(Color.WHITE);
-                t1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f);
+                Ui.textSize(t1, 11.2f);
                 t1.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
                 t1.setSingleLine(true);
                 t1.setEllipsize(TextUtils.TruncateAt.END);
@@ -2569,7 +2573,7 @@ public final class HomeDashboard {
                 TextView st = new TextView(host);
                 st.setText(m.status);
                 st.setTextColor(m.isLive ? 0xFF4ADE80 : 0xB8FFFFFF);
-                st.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
+                Ui.textSize(st, 9.5f);
                 st.setSingleLine(true);
                 st.setEllipsize(TextUtils.TruncateAt.END);
                 rowsBox.addView(st);
@@ -2579,7 +2583,7 @@ public final class HomeDashboard {
                     TextView sub = new TextView(host);
                     sub.setText(m2.team1 + " vs " + m2.team2 + " • " + m2.status);
                     sub.setTextColor(0x88FFFFFF);
-                    sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.8f);
+                    Ui.textSize(sub, 8.8f);
                     sub.setSingleLine(true);
                     sub.setEllipsize(TextUtils.TruncateAt.END);
                     LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
@@ -2873,7 +2877,7 @@ public final class HomeDashboard {
 
         final TextView srcBadge = new TextView(host);
         srcBadge.setTextColor(0x88FFFFFF);
-        srcBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        Ui.textSize(srcBadge, 8.5f);
         srcBadge.setSingleLine(true);
         head.addView(srcBadge);
 
@@ -2882,7 +2886,7 @@ public final class HomeDashboard {
 
         final TextView headlineTv = new TextView(host);
         headlineTv.setTextColor(Color.WHITE);
-        headlineTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        Ui.textSize(headlineTv, 11f);
         headlineTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         headlineTv.setMaxLines(2);
         headlineTv.setEllipsize(TextUtils.TruncateAt.END);
@@ -2901,7 +2905,7 @@ public final class HomeDashboard {
 
         final TextView subTv = new TextView(host);
         subTv.setTextColor(0xAAFFFFFF);
-        subTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        Ui.textSize(subTv, 8.5f);
         subTv.setSingleLine(true);
         subTv.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(subTv, new LinearLayout.LayoutParams(
@@ -3041,7 +3045,7 @@ public final class HomeDashboard {
 
         final TextView titleTv = new TextView(host);
         titleTv.setTextColor(Color.WHITE);
-        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        Ui.textSize(titleTv, 12f);
         titleTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         titleTv.setMaxLines(2);
         titleTv.setEllipsize(TextUtils.TruncateAt.END);
@@ -3052,7 +3056,7 @@ public final class HomeDashboard {
 
         final TextView metaTv = new TextView(host);
         metaTv.setTextColor(0xB8FFFFFF);
-        metaTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.8f);
+        Ui.textSize(metaTv, 9.8f);
         metaTv.setSingleLine(true);
         metaTv.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams mtlp = new LinearLayout.LayoutParams(
@@ -3135,7 +3139,7 @@ public final class HomeDashboard {
         title.setText(I18n.resourceString(host, R.string.text_dash_prayer_times)
                 + (pd.city != null && !pd.city.isEmpty() ? (" — " + pd.city) : ""));
         title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+        Ui.textSize(title, 20f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         panel.addView(title);
 
@@ -3173,14 +3177,14 @@ public final class HomeDashboard {
             TextView nl = new TextView(host);
             nl.setText(labels[i]);
             nl.setTextColor(hi ? 0xFF34D399 : Color.WHITE);
-            nl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+            Ui.textSize(nl, 14f);
             nl.setTypeface(Typeface.create("sans-serif-medium", hi ? Typeface.BOLD : Typeface.NORMAL));
             r.addView(nl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView tl = new TextView(host);
             tl.setText(times[i]);
             tl.setTextColor(Color.WHITE);
-            tl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            Ui.textSize(tl, 15f);
             tl.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
             r.addView(tl);
             table.addView(r, rlp);
@@ -3244,7 +3248,7 @@ public final class HomeDashboard {
         TextView title = new TextView(host);
         title.setText(I18n.resourceString(host, R.string.text_prayer_times_location_01fe75));
         title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+        Ui.textSize(title, 20f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         panel.addView(title);
 
@@ -3415,7 +3419,7 @@ public final class HomeDashboard {
         TextView title = new TextView(host);
         title.setText(I18n.resourceString(host, R.string.text_dash_football));
         title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+        Ui.textSize(title, 20f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         headerRow.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -3522,7 +3526,7 @@ public final class HomeDashboard {
                     ? I18n.resourceString(host, R.string.text_no_upcoming_or_live_matches_found_for_yo)
                     : I18n.resourceString(host, R.string.text_football_no_matches));
             empty.setTextColor(0x99FFFFFF);
-            empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+            Ui.textSize(empty, 14f);
             empty.setPadding(0, dp(host, 20), 0, dp(host, 20));
             listCol.addView(empty);
         } else {
@@ -3556,7 +3560,7 @@ public final class HomeDashboard {
                     TextView lgBadge = new TextView(host);
                     lgBadge.setText(m.leagueName);
                     lgBadge.setTextColor(0x99FFFFFF);
-                    lgBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+                    Ui.textSize(lgBadge, 10.5f);
                     lgBadge.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
                     LinearLayout.LayoutParams lglp = new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -3576,7 +3580,7 @@ public final class HomeDashboard {
                 TextView tms = new TextView(host);
                 tms.setText((m.isFav ? "★ " : "") + m.homeTeam + "  vs  " + m.awayTeam);
                 tms.setTextColor(m.isFav ? 0xFFFDE047 : Color.WHITE);
-                tms.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+                Ui.textSize(tms, 13.5f);
                 tms.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
                 tms.setSingleLine(true);
                 tms.setEllipsize(TextUtils.TruncateAt.END);
@@ -3598,7 +3602,7 @@ public final class HomeDashboard {
                         : m.statusText;
                 st.setText(scoreStr);
                 st.setTextColor(m.isLive ? 0xFF4ADE80 : 0xCCFFFFFF);
-                st.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                Ui.textSize(st, 12.5f);
                 st.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
                 row.addView(st);
 
@@ -3634,7 +3638,7 @@ public final class HomeDashboard {
         TextView title = new TextView(host);
         title.setText("★ " + I18n.resourceString(host, R.string.text_football_fav_teams));
         title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f);
+        Ui.textSize(title, 19f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         panel.addView(title);
 
@@ -3652,7 +3656,7 @@ public final class HomeDashboard {
         input.setHint(I18n.resourceString(host, R.string.text_enter_any_club_or_national_team));
         input.setHintTextColor(0x77FFFFFF);
         input.setTextColor(Color.WHITE);
-        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        Ui.textSize(input, 13f);
         input.setSingleLine(true);
         input.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         input.setPadding(dp(host, 12), dp(host, 9), dp(host, 12), dp(host, 9));
@@ -3736,7 +3740,7 @@ public final class HomeDashboard {
         TextView title = new TextView(host);
         title.setText(I18n.resourceString(host, R.string.text_live_cricket_scores));
         title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+        Ui.textSize(title, 20f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         panel.addView(title);
 
@@ -3789,7 +3793,7 @@ public final class HomeDashboard {
         TextView title = new TextView(host);
         title.setText(I18n.resourceString(host, R.string.text_live_news_headlines));
         title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+        Ui.textSize(title, 20f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         panel.addView(title);
 
@@ -3830,7 +3834,7 @@ public final class HomeDashboard {
         TextView title = new TextView(host);
         title.setText(I18n.resourceString(host, R.string.text_top_movies_web_series));
         title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+        Ui.textSize(title, 20f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         panel.addView(title);
 
@@ -3878,7 +3882,7 @@ public final class HomeDashboard {
         TextView title = new TextView(host);
         title.setText(I18n.resourceString(host, R.string.text_dash_latest_releases));
         title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+        Ui.textSize(title, 20f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         panel.addView(title);
 
@@ -4040,7 +4044,7 @@ public final class HomeDashboard {
         head.addView(headerTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         final TextView countryTv = new TextView(host);
         countryTv.setTextColor(0x88FFFFFF);
-        countryTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        Ui.textSize(countryTv, 8.5f);
         countryTv.setSingleLine(true);
         head.addView(countryTv);
         col.addView(head, new LinearLayout.LayoutParams(
@@ -4048,7 +4052,7 @@ public final class HomeDashboard {
 
         final TextView titleTv = new TextView(host);
         titleTv.setTextColor(Color.WHITE);
-        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        Ui.textSize(titleTv, 12f);
         titleTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         titleTv.setMaxLines(2);
         titleTv.setEllipsize(TextUtils.TruncateAt.END);
@@ -4059,7 +4063,7 @@ public final class HomeDashboard {
 
         final TextView metaTv = new TextView(host);
         metaTv.setTextColor(0xB8FFFFFF);
-        metaTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.8f);
+        Ui.textSize(metaTv, 9.8f);
         metaTv.setSingleLine(true);
         metaTv.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams mtlp = new LinearLayout.LayoutParams(
@@ -4069,7 +4073,7 @@ public final class HomeDashboard {
 
         final TextView nextTv = new TextView(host);
         nextTv.setTextColor(0x88FFFFFF);
-        nextTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        Ui.textSize(nextTv, 9f);
         nextTv.setSingleLine(true);
         nextTv.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(nextTv, new LinearLayout.LayoutParams(
@@ -4161,7 +4165,7 @@ public final class HomeDashboard {
         final TextView title = new TextView(host);
         title.setText(f.title);
         title.setTextColor(0xFFF4F4F6);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        Ui.textSize(title, 13f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -4169,7 +4173,7 @@ public final class HomeDashboard {
         final TextView meta = new TextView(host);
         meta.setText(cinemaMeta(host, f));
         meta.setTextColor(0xB8FFFFFF);
-        meta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        Ui.textSize(meta, 11.5f);
         meta.setSingleLine(true);
         col.addView(meta);
         row.addView(col, clp);
@@ -4177,7 +4181,7 @@ public final class HomeDashboard {
         final TextView action = new TextView(host);
         action.setText("\u25B6  " + I18n.resourceString(host, R.string.cinema_trailer));
         action.setTextColor(0xB8FFFFFF);
-        action.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        Ui.textSize(action, 11.5f);
         action.setSingleLine(true);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -4205,7 +4209,7 @@ public final class HomeDashboard {
         TextView title = new TextView(host);
         title.setText(I18n.resourceString(host, R.string.text_dash_now_in_cinemas));
         title.setTextColor(Color.WHITE);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+        Ui.textSize(title, 20f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         title.setPadding(dp(host, 10), 0, dp(host, 10), 0);
         panel.addView(title);
@@ -4225,7 +4229,7 @@ public final class HomeDashboard {
         TextView sub = new TextView(host);
         sub.setText(NowInCinemas.country(host) + (src.isEmpty() ? "" : "  \u2022  " + src));
         sub.setTextColor(0x99FFFFFF);
-        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        Ui.textSize(sub, 11.5f);
         sub.setPadding(dp(host, 10), 0, dp(host, 10), 0);
         panel.addView(sub);
 
@@ -4235,7 +4239,7 @@ public final class HomeDashboard {
             TextView body = new TextView(host);
             body.setText(msg[0] + (msg[1].isEmpty() ? "" : "\n" + msg[1]));
             body.setTextColor(0xE6FFFFFF);
-            body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            Ui.textSize(body, 13f);
             body.setPadding(dp(host, 10), 0, dp(host, 10), 0);
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -4430,7 +4434,7 @@ public final class HomeDashboard {
         final TextView tv = new TextView(c);
         tv.setText(text);
         tv.setTextColor(0xFFF4F4F6);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        Ui.textSize(tv, 13f);
         tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         tv.setPadding(dp(c, 16), dp(c, 10), dp(c, 16), dp(c, 10));
         tv.setFocusable(true);
@@ -4502,8 +4506,7 @@ public final class HomeDashboard {
             textPaint.setColor(Color.WHITE);
             textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
             textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-            textPaint.setTextSize(TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_SP, 11.5f, c.getResources().getDisplayMetrics()));
+            textPaint.setTextSize(Ui.px(c, 11.5f));
         }
 
         void setProgress(float target, boolean animate) {
@@ -4599,7 +4602,7 @@ public final class HomeDashboard {
 
         final TextView freeBadgeTv = new TextView(host);
         freeBadgeTv.setTextColor(0x99FFFFFF);
-        freeBadgeTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        Ui.textSize(freeBadgeTv, 9f);
         freeBadgeTv.setSingleLine(true);
         freeBadgeTv.setEllipsize(TextUtils.TruncateAt.END);
         head.addView(freeBadgeTv);
@@ -4626,15 +4629,15 @@ public final class HomeDashboard {
 
         final TextView usageTv = new TextView(host);
         usageTv.setTextColor(Color.WHITE);
-        usageTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        usageTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        Ui.textSize(usageTv, 12f);
+        usageTv.setTypeface(Ui.font(host, "semibold"));
         usageTv.setSingleLine(true);
         usageTv.setEllipsize(TextUtils.TruncateAt.END);
         infoCol.addView(usageTv);
 
         final TextView statusTv = new TextView(host);
         statusTv.setTextColor(0xBBFFFFFF);
-        statusTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
+        Ui.textSize(statusTv, 10f);
         statusTv.setMaxLines(2);
         statusTv.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(

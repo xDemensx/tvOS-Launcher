@@ -1024,10 +1024,8 @@ public final class Scenes {
                 opts.inSampleSize *= 2;
             }
             opts.inJustDecodeBounds = false;
-            String lower = assetPath.toLowerCase(Locale.US);
-            boolean isOpaqueBg = lower.endsWith(".jpg") || lower.endsWith(".jpeg")
-                    || (lower.endsWith(".webp") && !lower.contains("-fg."));
-            opts.inPreferredConfig = isOpaqueBg ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
+            // Preserve smooth sky/scene gradients on high-resolution displays.
+            opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
             try (InputStream is = openAssetStream(c, assetPath)) {
                 return BitmapFactory.decodeStream(is, null, opts);
             }

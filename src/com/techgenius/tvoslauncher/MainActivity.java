@@ -815,6 +815,15 @@ public class MainActivity extends Activity {
         clockBox.setOrientation(LinearLayout.HORIZONTAL);
         clockBox.setGravity(Gravity.CENTER_VERTICAL);
         clockBox.setClipChildren(false);
+        VpnStatusView vpnStatus = new VpnStatusView(this);
+        LiquidGlass vpnGlass = new LiquidGlass(btn / 2f, 0x1F000000,
+                glassSource, screenW, screenH, unit).adaptive();
+        vpnGlass.lens = dp(4);
+        vpnStatus.setBackground(vpnGlass);
+        LinearLayout.LayoutParams vpnLp = new LinearLayout.LayoutParams(
+                btn, btn);
+        vpnLp.rightMargin = dp(10);
+        clockBox.addView(vpnStatus, vpnLp);
         TextClock time = new TextClock(this);
         statusClock = time;
         Ui.textSize(time, 16);

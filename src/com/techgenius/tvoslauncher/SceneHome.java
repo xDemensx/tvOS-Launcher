@@ -262,6 +262,16 @@ final class SceneHome {
         topRightRow.setClipToPadding(false);
         int grow = dp(6);
         topRightRow.setPadding(grow, grow, grow, grow);
+        VpnStatusView vpnStatus = new VpnStatusView(host);
+        MainActivity.LiquidGlass vpnGlass = new MainActivity.LiquidGlass(
+                dp(21), 0x6614161C, host.glassSource, host.screenW, host.screenH, host.unit);
+        vpnGlass.lens = dp(5);
+        vpnGlass.rimStrength = 0.45f;
+        vpnStatus.setBackground(vpnGlass);
+        LinearLayout.LayoutParams vpnLp = new LinearLayout.LayoutParams(
+                dp(42), dp(42));
+        vpnLp.rightMargin = dp(10);
+        topRightRow.addView(vpnStatus, vpnLp);
 
         // Top-right Profile Switcher Pill (next to Control Panel button; hidden if only 1 person)
         whoBar = new LinearLayout(host);

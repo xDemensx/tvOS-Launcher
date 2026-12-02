@@ -1700,4 +1700,7 @@
     <string name="widget_cleanup_tap_clean">"Press OK to clean memory"</string>
     <string name="widget_cleanup_title">"Memory Cleanup"</string>
     <string name="widget_cleanup_used_of">"%1$s / %2$s"</string>
+    <string name="vpn_status_on">VPN on</string>
+    <string name="vpn_status_off">VPN off</string>
+    <string name="vpn_status_unknown">VPN unknown</string>
 </resources>

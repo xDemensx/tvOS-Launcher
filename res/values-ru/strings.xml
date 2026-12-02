@@ -1685,4 +1685,7 @@
     <string name="widget_cleanup_tap_clean">"Нажмите OK для очистки памяти"</string>
     <string name="widget_cleanup_title">"Очистка памяти"</string>
     <string name="widget_cleanup_used_of">"%1$s / %2$s"</string>
+    <string name="vpn_status_on">VPN вкл.</string>
+    <string name="vpn_status_off">VPN выкл.</string>
+    <string name="vpn_status_unknown">VPN неизвестен</string>
 </resources>

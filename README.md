@@ -1,3 +1,5 @@
+> **Demens fork:** VPN status indicator, separate app identity and fork updates. See [fork build and update notes](docs/demens-fork.md).
+
 # tvOS Launcher (`v2.3.0`)
 
 > 🇹🇷 **Türkçe dokümantasyon ve kurulum rehberi için:** **[README_TR.md (Türkçe)](README_TR.md)**  

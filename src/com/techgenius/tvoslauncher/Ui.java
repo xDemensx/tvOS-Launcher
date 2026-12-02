@@ -65,32 +65,78 @@ public final class Ui {
         return Math.round(units * unit(c));
     }
 
-    private static final java.util.Map<String, android.graphics.Typeface> FONTS = new java.util.HashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<String, android.graphics.Typeface> FONTS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    public static final String[] INTERFACE_FONTS = {"nunito", "rubik", "manrope", "inter"};
 
-    /**
-     * Inter (OFL, bundled): the closest open font to Apple's SF. "display" is Inter Display Bold for
-     * large titles; "regular", "medium", "semibold" for UI and body text.
-     */
+    public static String getInterfaceFont(Context c) {
+        return validInterfaceFont(c.getSharedPreferences("settings", Context.MODE_PRIVATE)
+                .getString("interface_font", "nunito"));
+    }
+
+    private static String validInterfaceFont(String family) {
+        for (String id : INTERFACE_FONTS) if (id.equals(family)) return id;
+        return "nunito";
+    }
+
+    public static void setInterfaceFont(Context c, String family) {
+        c.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+                .putString("interface_font", validInterfaceFont(family)).apply();
+    }
+
+    public static String interfaceFontLabel(String family) {
+        if ("rubik".equals(family)) return "Rubik";
+        if ("manrope".equals(family)) return "Manrope";
+        if ("inter".equals(family)) return "Inter";
+        return "Nunito";
+    }
+
+    /** Interface typography shares four real weights; the clock's own font choices stay independent. */
     public static android.graphics.Typeface font(Context c, String weight) {
-        android.graphics.Typeface t = FONTS.get(weight);
-        if (t == null) {
-            String file = weight.equals("clock") ? "Antonio-Light"
-                    : weight.equals("clock_duo") ? "Bahnschrift"
-                    : weight.equals("clock_rounded") ? "VarelaRound-Regular"
-                    : weight.equals("display") ? "InterDisplay-Bold" : weight.equals("medium") ? "Inter-Medium"
-                    : weight.equals("semibold") ? "Inter-SemiBold" : "Inter-Regular";
+        if ("clock".equals(weight)) return loadTypeface(c, "Antonio-Light");
+        if ("clock_duo".equals(weight)) return loadTypeface(c, "Bahnschrift");
+        if ("clock_rounded".equals(weight)) return loadTypeface(c, "VarelaRound-Regular");
+        return fontForFamily(c, getInterfaceFont(c), weight);
+    }
+
+    /** A separate family argument lets Settings preview alternatives without changing the saved choice. */
+    public static android.graphics.Typeface fontForFamily(Context c, String family, String weight) {
+        family = validInterfaceFont(family);
+        String suffix = "display".equals(weight) ? "Bold"
+                : "semibold".equals(weight) ? "SemiBold"
+                : "medium".equals(weight) ? "Medium" : "Regular";
+        String name = interfaceFontLabel(family);
+        return loadTypeface(c, "inter".equals(family) && "Bold".equals(suffix)
+                ? "InterDisplay-Bold" : name + "-" + suffix);
+    }
+
+    public static android.graphics.Typeface fontForStyle(Context c, int style) {
+        return font(c, (style & android.graphics.Typeface.BOLD) != 0 ? "semibold" : "regular");
+    }
+
+    /** Default widget text uses the same family as labels, menus and headings. */
+    public static TextView textView(Context c) {
+        TextView view = new TextView(c);
+        view.setTypeface(font(c, "regular"));
+        return view;
+    }
+
+    private static android.graphics.Typeface loadTypeface(Context c, String file) {
+        android.graphics.Typeface cached = FONTS.get(file);
+        if (cached != null) return cached;
+        android.graphics.Typeface face;
+        try {
+            face = android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts/" + file + ".ttf");
+        } catch (RuntimeException e) {
             try {
-                t = android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts/" + file + ".ttf");
-            } catch (RuntimeException e) {
-                try {
-                    t = android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts\\" + file + ".ttf");
-                } catch (RuntimeException e2) {
-                    t = android.graphics.Typeface.DEFAULT;
-                }
+                face = android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts\\" + file + ".ttf");
+            } catch (RuntimeException missing) {
+                face = android.graphics.Typeface.DEFAULT;
+                android.util.Log.w("TvHome", "Font asset unavailable: " + file);
             }
-            FONTS.put(weight, t);
         }
-        return t;
+        android.graphics.Typeface previous = FONTS.putIfAbsent(file, face);
+        return previous != null ? previous : face;
     }
 
     /**
@@ -154,6 +200,11 @@ public final class Ui {
 
     /** Text sized in design units so type scales with the display like everything else. */
     public static void textSize(TextView t, float units) {
+        android.graphics.Typeface face = t.getTypeface();
+        if (face == null || face == android.graphics.Typeface.DEFAULT
+                || face == android.graphics.Typeface.DEFAULT_BOLD) {
+            t.setTypeface(fontForStyle(t.getContext(), face == null ? 0 : face.getStyle()));
+        }
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, units * unit(t.getContext()));
     }
 

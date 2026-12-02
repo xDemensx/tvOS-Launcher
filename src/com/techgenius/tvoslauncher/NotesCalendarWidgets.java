@@ -18,7 +18,6 @@ import android.os.Looper;
 import android.provider.CalendarContract;
 import android.text.InputType;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -159,14 +158,14 @@ final class NotesCalendarWidgets {
         head.setGravity(Gravity.CENTER_VERTICAL);
         View dot = new View(host);
         head.addView(dot, new LinearLayout.LayoutParams(dp(host, 6), dp(host, 6)));
-        TextView headerTitle = new TextView(host);
+        TextView headerTitle = Ui.textView(host);
         HomeDashboard.styleUnifiedWidgetHeader(host, dot, headerTitle, getNotesTitle(host));
         head.addView(headerTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView countTv = new TextView(host);
+        TextView countTv = Ui.textView(host);
         countTv.setTextColor(0xA8FDE047);
-        countTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.8f);
-        countTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        Ui.textSize(countTv, 8.8f);
+        countTv.setTypeface(Ui.fontForStyle(countTv.getContext(), Typeface.BOLD));
         countTv.setSingleLine(true);
         head.addView(countTv);
 
@@ -209,10 +208,10 @@ final class NotesCalendarWidgets {
         }
 
         if (previewLines.isEmpty()) {
-            TextView emptyTv = new TextView(host);
+            TextView emptyTv = Ui.textView(host);
             emptyTv.setText(I18n.resourceString(host, R.string.notes_empty_card));
             emptyTv.setTextColor(0x9EFFFFFF);
-            emptyTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+            Ui.textSize(emptyTv, 10.5f);
             emptyTv.setMaxLines(3);
             emptyTv.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(
@@ -223,11 +222,11 @@ final class NotesCalendarWidgets {
             for (int i = 0; i < previewLines.size(); i++) {
                 String line = previewLines.get(i);
                 boolean isDone = line.startsWith("\u2713");
-                TextView rowTv = new TextView(host);
+                TextView rowTv = Ui.textView(host);
                 rowTv.setText(line);
                 rowTv.setTextColor(isDone ? 0x7AFFFFFF : 0xF2FFFFFF);
-                rowTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
-                rowTv.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+                Ui.textSize(rowTv, 10.5f);
+                rowTv.setTypeface(Ui.fontForStyle(rowTv.getContext(), Typeface.NORMAL));
                 rowTv.setSingleLine(true);
                 rowTv.setEllipsize(TextUtils.TruncateAt.END);
                 if (isDone) rowTv.setPaintFlags(rowTv.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
@@ -256,10 +255,10 @@ final class NotesCalendarWidgets {
         hdr.setClipChildren(false);
         hdr.setClipToPadding(false);
 
-        final TextView titleTv = new TextView(host);
+        final TextView titleTv = Ui.textView(host);
         titleTv.setText("📝  " + getNotesTitle(host));
         titleTv.setTextColor(Color.WHITE);
-        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
+        Ui.textSize(titleTv, 17f);
         titleTv.setTypeface(Ui.font(host, "semibold"));
         titleTv.setSingleLine(true);
         titleTv.setEllipsize(TextUtils.TruncateAt.END);
@@ -294,7 +293,7 @@ final class NotesCalendarWidgets {
         addEt.setHint(I18n.resourceString(host, R.string.notes_add_item_hint));
         addEt.setTextColor(Color.WHITE);
         addEt.setHintTextColor(0x78FFFFFF);
-        addEt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        Ui.textSize(addEt, 13.5f);
         addEt.setSingleLine(true);
         addEt.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         addEt.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
@@ -330,10 +329,10 @@ final class NotesCalendarWidgets {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // Free-text memo box
-        TextView memoLbl = new TextView(host);
+        TextView memoLbl = Ui.textView(host);
         memoLbl.setText(I18n.resourceString(host, R.string.notes_memo_header));
         memoLbl.setTextColor(0x99FFFFFF);
-        memoLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        Ui.textSize(memoLbl, 10f);
         memoLbl.setTypeface(Ui.font(host, "semibold"));
         memoLbl.setLetterSpacing(0.06f);
         LinearLayout.LayoutParams mllp = new LinearLayout.LayoutParams(
@@ -347,7 +346,7 @@ final class NotesCalendarWidgets {
         memoEt.setHint(I18n.resourceString(host, R.string.notes_memo_hint));
         memoEt.setTextColor(0xF2FFFFFF);
         memoEt.setHintTextColor(0x66FFFFFF);
-        memoEt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        Ui.textSize(memoEt, 12.5f);
         memoEt.setMinLines(2);
         memoEt.setMaxLines(3);
         memoEt.setGravity(Gravity.TOP | Gravity.START);
@@ -383,10 +382,10 @@ final class NotesCalendarWidgets {
         renderItems[0] = () -> {
             itemsContainer.removeAllViews();
             if (items.isEmpty()) {
-                TextView hint = new TextView(host);
+                TextView hint = Ui.textView(host);
                 hint.setText(I18n.resourceString(host, R.string.notes_no_items));
                 hint.setTextColor(0x78FFFFFF);
-                hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+                Ui.textSize(hint, 12f);
                 hint.setPadding(dp(host, 6), dp(host, 8), dp(host, 6), dp(host, 8));
                 itemsContainer.addView(hint);
                 return;
@@ -414,18 +413,18 @@ final class NotesCalendarWidgets {
                 tbg.setColor(it.done ? 0x10FFFFFF : 0x1CFFFFFF);
                 toggleBtn.setBackground(tbg);
 
-                final TextView checkTv = new TextView(host);
+                final TextView checkTv = Ui.textView(host);
                 checkTv.setText(it.done ? "\u2713" : "\u25CB");
                 checkTv.setTextColor(it.done ? 0xFF4ADE80 : 0xFFFACC15);
-                checkTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-                checkTv.setTypeface(Typeface.DEFAULT_BOLD);
+                Ui.textSize(checkTv, 14f);
+                checkTv.setTypeface(Ui.font(checkTv.getContext(), "semibold"));
                 LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(host, 22), ViewGroup.LayoutParams.WRAP_CONTENT);
                 toggleBtn.addView(checkTv, clp);
 
-                final TextView textTv = new TextView(host);
+                final TextView textTv = Ui.textView(host);
                 textTv.setText(it.text);
                 textTv.setTextColor(it.done ? 0x78FFFFFF : 0xFFF4F4F6);
-                textTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+                Ui.textSize(textTv, 13f);
                 if (it.done) textTv.setPaintFlags(textTv.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
                 toggleBtn.addView(textTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -869,10 +868,10 @@ final class NotesCalendarWidgets {
 
         Date now = new Date();
         Locale loc = I18n.locale(host);
-        TextView dowTv = new TextView(host);
+        TextView dowTv = Ui.textView(host);
         dowTv.setText(new SimpleDateFormat("EEE", loc).format(now).toUpperCase(loc));
         dowTv.setTextColor(Color.WHITE);
-        dowTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        Ui.textSize(dowTv, 8.5f);
         dowTv.setTypeface(Ui.font(host, "semibold"));
         dowTv.setGravity(Gravity.CENTER);
         dowTv.setBackgroundColor(0xD9EF4444);
@@ -880,10 +879,10 @@ final class NotesCalendarWidgets {
         dayBadge.addView(dowTv, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView domTv = new TextView(host);
+        TextView domTv = Ui.textView(host);
         domTv.setText(new SimpleDateFormat("d", loc).format(now));
         domTv.setTextColor(Color.WHITE);
-        domTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f);
+        Ui.textSize(domTv, 21f);
         domTv.setTypeface(Ui.font(host, "semibold"));
         domTv.setGravity(Gravity.CENTER);
         dayBadge.addView(domTv, new LinearLayout.LayoutParams(
@@ -902,13 +901,13 @@ final class NotesCalendarWidgets {
         head.setGravity(Gravity.CENTER_VERTICAL);
         View dot = new View(host);
         head.addView(dot, new LinearLayout.LayoutParams(dp(host, 6), dp(host, 6)));
-        TextView headerTitle = new TextView(host);
+        TextView headerTitle = Ui.textView(host);
         HomeDashboard.styleUnifiedWidgetHeader(host, dot, headerTitle, I18n.resourceString(host, R.string.text_dash_calendar));
         head.addView(headerTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        final TextView badgeTv = new TextView(host);
+        final TextView badgeTv = Ui.textView(host);
         badgeTv.setTextColor(0xA893C5FD);
-        badgeTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
+        Ui.textSize(badgeTv, 8.5f);
         badgeTv.setSingleLine(true);
         head.addView(badgeTv);
         col.addView(head, new LinearLayout.LayoutParams(
@@ -927,10 +926,10 @@ final class NotesCalendarWidgets {
 
         final Runnable bindEmpty = () -> {
             linesBox.removeAllViews();
-            TextView tv = new TextView(host);
+            TextView tv = Ui.textView(host);
             tv.setText(I18n.resourceString(host, R.string.cal_empty_card));
             tv.setTextColor(0x9EFFFFFF);
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+            Ui.textSize(tv, 10f);
             tv.setMaxLines(2);
             tv.setEllipsize(TextUtils.TruncateAt.END);
             linesBox.addView(tv);
@@ -959,10 +958,10 @@ final class NotesCalendarWidgets {
                 int max = Math.min(3, events.size());
                 for (int i = 0; i < max; i++) {
                     CalEvent ev = events.get(i);
-                    TextView rowTv = new TextView(host);
+                    TextView rowTv = Ui.textView(host);
                     rowTv.setText(formatEventShortWhen(host, ev) + "  ·  " + ev.title);
                     rowTv.setTextColor(i == 0 ? Color.WHITE : 0xCCFFFFFF);
-                    rowTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+                    Ui.textSize(rowTv, 10f);
                     rowTv.setSingleLine(true);
                     rowTv.setEllipsize(TextUtils.TruncateAt.END);
                     LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
@@ -989,10 +988,10 @@ final class NotesCalendarWidgets {
 
         Locale loc = I18n.locale(host);
         String todayStr = new SimpleDateFormat("EEEE, d MMM", loc).format(new Date());
-        TextView titleTv = new TextView(host);
+        TextView titleTv = Ui.textView(host);
         titleTv.setText("📅  " + I18n.resourceString(host, R.string.text_dash_calendar) + "  ·  " + todayStr);
         titleTv.setTextColor(Color.WHITE);
-        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16.5f);
+        Ui.textSize(titleTv, 16.5f);
         titleTv.setTypeface(Ui.font(host, "semibold"));
         titleTv.setSingleLine(true);
         titleTv.setEllipsize(TextUtils.TruncateAt.END);
@@ -1045,10 +1044,10 @@ final class NotesCalendarWidgets {
         final Runnable[] reload = new Runnable[1];
         reload[0] = () -> {
             listBox.removeAllViews();
-            TextView loading = new TextView(host);
+            TextView loading = Ui.textView(host);
             loading.setText(I18n.resourceString(host, R.string.cal_loading));
             loading.setTextColor(0x99FFFFFF);
-            loading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            Ui.textSize(loading, 12.5f);
             loading.setPadding(dp(host, 6), dp(host, 12), dp(host, 6), dp(host, 12));
             listBox.addView(loading);
 
@@ -1058,10 +1057,10 @@ final class NotesCalendarWidgets {
                 MAIN.post(() -> {
                     listBox.removeAllViews();
                     if (events.isEmpty()) {
-                        TextView none = new TextView(host);
+                        TextView none = Ui.textView(host);
                         none.setText(I18n.resourceString(host, R.string.cal_no_upcoming_14d));
                         none.setTextColor(0xA8FFFFFF);
-                        none.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                        Ui.textSize(none, 12.5f);
                         none.setPadding(dp(host, 8), dp(host, 16), dp(host, 8), dp(host, 16));
                         listBox.addView(none);
                         return;
@@ -1085,10 +1084,10 @@ final class NotesCalendarWidgets {
                         }
                         if (!dayHeader.equals(lastDayHeader)) {
                             lastDayHeader = dayHeader;
-                            TextView dh = new TextView(host);
+                            TextView dh = Ui.textView(host);
                             dh.setText(dayHeader);
                             dh.setTextColor(0xFF93C5FD);
-                            dh.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+                            Ui.textSize(dh, 10.5f);
                             dh.setTypeface(Ui.font(host, "semibold"));
                             dh.setLetterSpacing(0.06f);
                             LinearLayout.LayoutParams dhlp = new LinearLayout.LayoutParams(
@@ -1109,19 +1108,19 @@ final class NotesCalendarWidgets {
                         rbg.setColor(0x18FFFFFF);
                         row.setBackground(rbg);
 
-                        TextView tTv = new TextView(host);
+                        TextView tTv = Ui.textView(host);
                         tTv.setText(ev.allDay ? I18n.resourceString(host, R.string.cal_all_day) : timeFmt.format(new Date(ev.startMs)));
                         tTv.setTextColor(0xFFBFDBFE);
-                        tTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                        Ui.textSize(tTv, 11.5f);
                         tTv.setTypeface(Ui.font(host, "semibold"));
                         row.addView(tTv, new LinearLayout.LayoutParams(dp(host, 68), ViewGroup.LayoutParams.WRAP_CONTENT));
 
                         LinearLayout mid = new LinearLayout(host);
                         mid.setOrientation(LinearLayout.VERTICAL);
-                        TextView eTitle = new TextView(host);
+                        TextView eTitle = Ui.textView(host);
                         eTitle.setText(ev.title);
                         eTitle.setTextColor(Color.WHITE);
-                        eTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+                        Ui.textSize(eTitle, 13f);
                         eTitle.setSingleLine(true);
                         eTitle.setEllipsize(TextUtils.TruncateAt.END);
                         mid.addView(eTitle);
@@ -1130,10 +1129,10 @@ final class NotesCalendarWidgets {
                                 ? I18n.resourceString(host, R.string.cal_source_device)
                                 : ("ical".equals(ev.source) ? "iCal" : I18n.resourceString(host, R.string.cal_source_local));
                         String subLine = !ev.location.isEmpty() ? (ev.location + " · " + srcLabel) : srcLabel;
-                        TextView eSub = new TextView(host);
+                        TextView eSub = Ui.textView(host);
                         eSub.setText(subLine);
                         eSub.setTextColor(0x88FFFFFF);
-                        eSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+                        Ui.textSize(eSub, 10.5f);
                         eSub.setSingleLine(true);
                         eSub.setEllipsize(TextUtils.TruncateAt.END);
                         mid.addView(eSub);

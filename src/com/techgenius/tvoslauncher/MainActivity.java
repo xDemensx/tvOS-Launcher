@@ -230,6 +230,7 @@ public class MainActivity extends Activity {
     SceneHome sceneHome;
     String activeLang;
     String activeLook;
+    String activeInterfaceFont;
 
     final Runnable shelfUpdate = () -> {
         if (focusedIndex >= 0 && focusedIndex < shown.size()) {
@@ -287,6 +288,7 @@ public class MainActivity extends Activity {
         focusedIndex = Math.max(0, prefs.getInt("last_classic_idx", 0));
         activeLang = I18n.getLang(this);
         activeLook = Scenes.getLook(this);
+        activeInterfaceFont = Ui.getInterfaceFont(this);
 
         android.graphics.Point size = Ui.screen(this);
         screenW = size.x;
@@ -465,7 +467,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (!I18n.getLang(this).equals(activeLang) || !Scenes.getLook(this).equals(activeLook)) {
+        if (!I18n.getLang(this).equals(activeLang) || !Scenes.getLook(this).equals(activeLook)
+                || !Ui.getInterfaceFont(this).equals(activeInterfaceFont)) {
             recreate();
             return;
         }
@@ -579,6 +582,7 @@ public class MainActivity extends Activity {
         LocalAdb.ensureKeepAliveWatchdog(this);
         LocalAdb.scheduleKeepAliveRepair(this, 1000L);
         AppUpdater.checkAutoUpdateIfNeeded(this);
+        UpstreamUpdates.automatic(this);
         if (ambientShowcase || (getIntent() != null && "ambient".equals(getIntent().getStringExtra("panel")))) {
             if (getIntent() != null) getIntent().removeExtra("panel");
             enterAmbientShowcase();
@@ -588,6 +592,12 @@ public class MainActivity extends Activity {
             getIntent().removeExtra("lock_from_external");
             enterLockScreen(ext);
         }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && resumed && SetupActivity.done(this)) UpstreamUpdates.notifyIfNeeded(this);
     }
 
     private void ensureTvListingsPermission() {
@@ -815,6 +825,15 @@ public class MainActivity extends Activity {
         clockBox.setOrientation(LinearLayout.HORIZONTAL);
         clockBox.setGravity(Gravity.CENTER_VERTICAL);
         clockBox.setClipChildren(false);
+        VpnStatusView vpnStatus = new VpnStatusView(this);
+        LiquidGlass vpnGlass = new LiquidGlass(btn / 2f, 0x1F000000,
+                glassSource, screenW, screenH, unit).adaptive();
+        vpnGlass.lens = dp(4);
+        vpnStatus.setBackground(vpnGlass);
+        LinearLayout.LayoutParams vpnLp = new LinearLayout.LayoutParams(
+                btn, btn);
+        vpnLp.rightMargin = dp(10);
+        clockBox.addView(vpnStatus, vpnLp);
         TextClock time = new TextClock(this);
         statusClock = time;
         Ui.textSize(time, 16);
@@ -3962,6 +3981,7 @@ public class MainActivity extends Activity {
             if (sceneHome.dispatchKey(ev)) return true;
             return super.dispatchKeyEvent(ev);
         }
+        if (SpotifyWidget.handleRemote(this, ev)) return true;
         if (Scenes.isScenesLook(this) && sceneHome != null) {
             if (sceneHome.dispatchKey(ev)) return true;
             return super.dispatchKeyEvent(ev);
@@ -4024,7 +4044,7 @@ public class MainActivity extends Activity {
                 Bitmap cIcon = CustomMedia.getCustomAppIcon(this, e.key, e.pkg);
                 if (cIcon != null && !cIcon.isRecycled()) {
                     e.icon = new BitmapDrawable(getResources(), cIcon);
-                    if (!scenesLook) {
+                    if (!scenesLook || Scenes.isWideDock(this)) {
                         e.banner = new BitmapDrawable(getResources(), CustomMedia.buildClassicBannerFromCustomIcon(cIcon, e.color));
                     }
                     continue;
@@ -4156,7 +4176,7 @@ public class MainActivity extends Activity {
                     ? I18n.resourceString(this, R.string.text_settings)
                     : ri.loadLabel(pm).toString();
             e.label = getCustomAppName(this, e.key, e.pkg, e.defaultLabel);
-            e.banner = (leanback && !scenesLook) ? ai.loadBanner(pm) : null;
+            e.banner = (leanback && (!scenesLook || Scenes.isWideDock(this))) ? ai.loadBanner(pm) : null;
             e.icon = ri.loadIcon(pm);
             e.color = tintFrom(e.icon);
             e.system = (ai.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;

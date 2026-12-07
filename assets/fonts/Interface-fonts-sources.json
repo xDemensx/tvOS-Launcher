@@ -1,0 +1,134 @@
+{
+  "repository": "https://github.com/google/fonts",
+  "commit": "659809eda7ec80537c26fcc286990c183a71dab0",
+  "files": [
+    {
+      "file": "Nunito[wght].ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/nunito/Nunito%5Bwght%5D.ttf",
+      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
+      "bytes": 276932
+    },
+    {
+      "file": "Nunito-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/nunito/OFL.txt",
+      "sha256": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65",
+      "bytes": 4385
+    },
+    {
+      "file": "Nunito-METADATA.pb",
+      "url": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/nunito/METADATA.pb",
+      "sha256": "3e20743c7ddab54c6ac57d79a6be522d4bae795223855ce90a1b13c4132f0754",
+      "bytes": 1306
+    },
+    {
+      "file": "Rubik[wght].ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/rubik/Rubik%5Bwght%5D.ttf",
+      "sha256": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88",
+      "bytes": 359804
+    },
+    {
+      "file": "Rubik-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/rubik/OFL.txt",
+      "sha256": "472cbe7c25441df63e9c7864b43eb3c0f4b3df950c66a76224e6cfe1eae843fb",
+      "bytes": 4384
+    },
+    {
+      "file": "Rubik-METADATA.pb",
+      "url": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/rubik/METADATA.pb",
+      "sha256": "2e81cc9a038e89bcf9a14cd4e2d4513c1b5959e8b9189b835d4ecf4af11968a6",
+      "bytes": 1310
+    },
+    {
+      "file": "Manrope[wght].ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/manrope/Manrope%5Bwght%5D.ttf",
+      "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+      "bytes": 164700
+    },
+    {
+      "file": "Manrope-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/manrope/OFL.txt",
+      "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+      "bytes": 4387
+    },
+    {
+      "file": "Manrope-METADATA.pb",
+      "url": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/manrope/METADATA.pb",
+      "sha256": "fb204147a7c16d009d4fa53248b6075bc941d7adfa450a825bc5d4cef2f9ded9",
+      "bytes": 732
+    }
+  ],
+  "static_instances": [
+    {
+      "file": "Nunito-Regular.ttf",
+      "weight": 400,
+      "sha256": "97532b524279343a29a6c0de68c9930c900966af60f946dc0249a6e7d25983c7",
+      "bytes": 132328
+    },
+    {
+      "file": "Nunito-Medium.ttf",
+      "weight": 500,
+      "sha256": "403d158d2dbc6b3940ac42c575c105a4cb5d6d9dbac55516a6ff388ea2ba869f",
+      "bytes": 132444
+    },
+    {
+      "file": "Nunito-SemiBold.ttf",
+      "weight": 600,
+      "sha256": "8a0bd6ecb3a5f53a31821a06b700368c18ad559009107f8db39833bd25e7c649",
+      "bytes": 132300
+    },
+    {
+      "file": "Nunito-Bold.ttf",
+      "weight": 700,
+      "sha256": "ca08c8ef4b258fd3f1eae8f51ea586231276417baa36d8e408070e3d9c675319",
+      "bytes": 132268
+    },
+    {
+      "file": "Rubik-Regular.ttf",
+      "weight": 400,
+      "sha256": "f97dc4ef0a2de15a2b4db28e8c933d352df5ae5fd9ba05ca0c7b4fbb29688ddd",
+      "bytes": 212204
+    },
+    {
+      "file": "Rubik-Medium.ttf",
+      "weight": 500,
+      "sha256": "695520ebf720e63c607567fdc49b3f43f60eff7fdc9b59932a64dec483084757",
+      "bytes": 212120
+    },
+    {
+      "file": "Rubik-SemiBold.ttf",
+      "weight": 600,
+      "sha256": "27562aec2fbee40ab60132ac1f4696388a094837e2ceb3f75f158e685367afec",
+      "bytes": 212148
+    },
+    {
+      "file": "Rubik-Bold.ttf",
+      "weight": 700,
+      "sha256": "772226eac47c7b9003cc0b97e4dcec3dfcd7f68435fe4a57e081ee37c61ba62b",
+      "bytes": 212244
+    },
+    {
+      "file": "Manrope-Regular.ttf",
+      "weight": 400,
+      "sha256": "00bd96c10673a4fe54ee6d90cae365bb20849a8be3214fddeff38123dda2b1ee",
+      "bytes": 97436
+    },
+    {
+      "file": "Manrope-Medium.ttf",
+      "weight": 500,
+      "sha256": "ccb83312acb2163ca5a75935089cabcc26e47287f5151efc075921abd974dad2",
+      "bytes": 97536
+    },
+    {
+      "file": "Manrope-SemiBold.ttf",
+      "weight": 600,
+      "sha256": "e09aabf38476abd4d80e5640878ba07d516e4e07eb598a44021b053ad7566340",
+      "bytes": 97584
+    },
+    {
+      "file": "Manrope-Bold.ttf",
+      "weight": 700,
+      "sha256": "f677201035933edc4cda52b173aa7409103d764ae4972802ce555ebab7455be1",
+      "bytes": 97424
+    }
+  ]
+}

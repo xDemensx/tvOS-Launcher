@@ -77,6 +77,12 @@ Settings → Home → **Run setup again** repeats it. If Home is pressed mid-way
 | Anywhere | Home | Closes any overlay and goes to the first app in the dock |
 | Idle screen | Any key | Brings the Home Screen back (the press doesn't move focus) |
 
+On TCL G05 running Android 11, physical volume buttons use the TV's native policy. The
+accessibility service consumes the already handled volume copy instead of forwarding it a
+second time; it does not inject keys or adjust audio itself. Generic long-press volume fixes
+are bypassed on this firmware. Mute, navigation, synthetic keys and other devices retain their
+existing behavior. This works independently of the disabled DM Launcher.
+
 ## Status row
 
 Top right, as on tvOS:
@@ -279,3 +285,37 @@ Only when a TV has none of these screens is the one-time adb command shown.
 
 All sizes are relative to the screen's resolution (a 960×540 design grid), so the layout keeps its
 proportions on 720p, 1080p and 4K and rebuilds itself if the display changes.
+
+### Fork: dock styles
+
+In **Settings > Look and scenes > Dock > Dock style**, choose **Square icons** (the existing
+compact dock, the default) or **Wide tiles** (TV app banners on a glass panel with a white focus
+border). Wide tiles follow the supplied 16:9 reference. Apps without a TV banner show their
+icon and name; custom icons remain supported. Dock size and 1-3 rows work with both styles;
+apps beyond the visible capacity stay reachable through **Other Apps**. Switching styles keeps
+app order and row assignments. This option applies to Night scenes; Classic keeps its app grid.
+
+The wide dock uses compact 112x63 design-unit banners, smaller gaps/padding and a transparent
+panel so the wallpaper stays visible. All dashboard widget dimensions and text sizes use the
+same 960x540 design grid as Home, including notes/calendar. Widget cards share a 282x96 frame
+(up to four cards, reduced to fit); their padding, corner radius and focus border are uniform.
+Scene images retain full 32-bit colour to avoid reduced-colour gradient banding. A 4K Android
+workspace draws text, shapes and outlines at native resolution; bundled 1080p scenes and an
+app's own banner artwork retain their original source detail.
+
+### Fork: interface font
+
+**Settings > Look and scenes > Interface font** offers Nunito (soft/rounded, the new default),
+Rubik, Manrope and the previous Inter family. Each choice previews its own Cyrillic/text/numbers.
+The selected family is shared by launcher menus, settings, labels, dashboard text, RAM ring,
+notes/calendar, search and controls, with regular/medium/semibold/bold weights. Returning Home
+rebuilds the interface when the family changes. The large clock's independent style and its
+font assets are unchanged; technical pairing codes keep their monospaced font. Bundled static
+font files work without downloads or Android variable-font APIs. Font licences/provenance are
+included under assets/fonts and NOTICE.
+
+Google Sans is also available in the interface font picker, using four static weights at the
+Google Sans optical size (opsz=18, GRAD=0). It applies to the same interface elements as the other
+families and preserves the clock's separate style. Latin/Greek/Cyrillic and common symbols are
+bundled; Android supplies fallback for other scripts. The existing saved font choice is preserved
+on update. Its OFL licence and pinned provenance are included with the app.

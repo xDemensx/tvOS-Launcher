@@ -262,6 +262,16 @@ final class SceneHome {
         topRightRow.setClipToPadding(false);
         int grow = dp(6);
         topRightRow.setPadding(grow, grow, grow, grow);
+        VpnStatusView vpnStatus = new VpnStatusView(host);
+        MainActivity.LiquidGlass vpnGlass = new MainActivity.LiquidGlass(
+                dp(21), 0x6614161C, host.glassSource, host.screenW, host.screenH, host.unit);
+        vpnGlass.lens = dp(5);
+        vpnGlass.rimStrength = 0.45f;
+        vpnStatus.setBackground(vpnGlass);
+        LinearLayout.LayoutParams vpnLp = new LinearLayout.LayoutParams(
+                dp(42), dp(42));
+        vpnLp.rightMargin = dp(10);
+        topRightRow.addView(vpnStatus, vpnLp);
 
         // Top-right Profile Switcher Pill (next to Control Panel button; hidden if only 1 person)
         whoBar = new LinearLayout(host);
@@ -538,11 +548,9 @@ final class SceneHome {
     private int getDockClearTopPx() {
         int rows = dockRowTileIndices.isEmpty() ? Scenes.getDockRows(host) : dockRowTileIndices.size();
         rows = Math.max(1, Math.min(3, rows));
-        float scale = Scenes.getDockScaleFactor(host);
-        int tileSize = Math.max(dp(26), Math.round(dp(54) * scale));
-        int tileGap = Math.max(dp(4), Math.round(dp(10) * scale));
-        int padV = Math.max(dp(6), Math.round(dp(10) * scale));
-        int dockBoxH = 2 * padV + rows * tileSize + Math.max(0, rows - 1) * tileGap;
+        DockMetrics metrics = new DockMetrics(host, Scenes.getDockScalePercent(host));
+        int dockBoxH = 2 * metrics.padV + rows * metrics.tileH
+                + Math.max(0, rows - 1) * metrics.gap;
         int tooltipH = Scenes.isDockNamesShown(host) ? (dp(26) + dp(5) + dp(5)) : 0;
         return host.screenH - dp(14) - dockBoxH - tooltipH;
     }
@@ -558,7 +566,7 @@ final class SceneHome {
         int dockClearTop = getDockClearTopPx();
         // Widget cards are taller than CW cards (6dp top pad + 96dp card height = 102dp visual bottom).
         // Reserve 14dp clean breathing space above the dock (and above the app title tooltip when shown).
-        int widgetVisualH = dp(102);
+        int widgetVisualH = dp(HomeDashboard.CARD_HEIGHT + 6);
         int desiredGap = dp(14);
         int defaultTop = dp(SHELF_TOP_DP) - dp(2);
         return Math.max(dp(166), Math.min(defaultTop, dockClearTop - desiredGap - widgetVisualH));
@@ -1900,18 +1908,26 @@ final class SceneHome {
         moreExpanded = false;
 
         float scale = Scenes.getDockScaleFactor(host);
-        int tileSize = Math.max(dp(26), Math.round(dp(54) * scale));
-        int tileGap = Math.max(dp(4), Math.round(dp(10) * scale));
-        int padH = Math.max(dp(8), Math.round(dp(13) * scale));
-        int padV = Math.max(dp(6), Math.round(dp(10) * scale));
-        dockBox.setPadding(padH, padV, padH, padV);
-
-        int maxDockInnerW = Math.max(tileSize * 4, host.screenW - dp(72) - 2 * padH);
-        int maxColsFit = Math.max(4, (maxDockInnerW + tileGap) / (tileSize + tileGap));
-        int cols = Math.min(12, maxColsFit);
+        DockMetrics metrics = new DockMetrics(host, Scenes.getDockScalePercent(host));
+        int tileGap = metrics.gap;
+        dockBox.setPadding(metrics.padH, metrics.padV, metrics.padH, metrics.padV);
+        if (Scenes.isWideDock(host)) {
+            // A transparent rim leaves the scene visible instead of baking a solid blurred slab.
+            GradientDrawable panel = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0x28FFFFFF, 0x18101820});
+            panel.setCornerRadius(dp(12));
+            panel.setStroke(Math.max(1, dp(0.7f)), 0x38FFFFFF);
+            dockBox.setBackground(panel);
+        } else {
+            MainActivity.LiquidGlass glass = new MainActivity.LiquidGlass(
+                    dp(23), 0x541E141C, host.glassSource, host.screenW, host.screenH, host.unit);
+            glass.lens = dp(10);
+            glass.rimStrength = 0.38f;
+            dockBox.setBackground(glass);
+        }
+        int cols = metrics.cols;
         currentDockCols = cols;
         int dockRows = Scenes.getDockRows(host);
-        int totalSlots = cols * dockRows;
 
         // Collect installed apps for Home and Other Apps
         List<MainActivity.AppEntry> homePool = new ArrayList<>();
@@ -1937,9 +1953,14 @@ final class SceneHome {
 
         // Determine if Other Apps (...) button is needed:
         // Hidden when otherPool is empty AND all homePool apps + Gear fit in totalSlots.
-        boolean hasAnyOtherOrOverflow = !otherPool.isEmpty() || (homePool.size() + 1 > totalSlots);
-
-        int maxDockApps = hasAnyOtherOrOverflow ? Math.max(1, totalSlots - 2) : Math.max(1, totalSlots - 1);
+        boolean hasAnyOtherOrOverflow = !otherPool.isEmpty() || homePool.size()
+                > computeDockMaxApps(host, Scenes.getDockScalePercent(host), dockRows, false);
+        int maxDockApps = computeDockMaxApps(host, Scenes.getDockScalePercent(host),
+                dockRows, hasAnyOtherOrOverflow);
+        if (Scenes.isWideDock(host) && dockRows == 1) {
+            cols = maxDockApps + (hasAnyOtherOrOverflow ? 2 : 1);
+            currentDockCols = cols;
+        }
         currentMaxSingleRowApps = maxDockApps;
 
         List<MainActivity.AppEntry> visibleApps = homePool.subList(0, Math.min(maxDockApps, homePool.size()));
@@ -2037,8 +2058,11 @@ final class SceneHome {
                 MainActivity.AppEntry entry = bucket.get(c);
                 int flatIdx = dockEntries.size();
                 dockEntries.add(entry);
-                View tile = buildDockTile(entry, flatIdx, tileSize, scale);
-                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(tileSize, tileSize);
+                boolean compact = Scenes.isWideDock(host)
+                        && (GEAR_KEY.equals(entry.key) || MORE_KEY.equals(entry.key));
+                int width = compact ? metrics.tileH : metrics.tileW;
+                View tile = buildDockTile(entry, flatIdx, width, metrics.tileH, scale);
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(width, metrics.tileH);
                 if (c > 0) tlp.leftMargin = tileGap;
                 row.addView(tile, tlp);
                 dockTiles.add(tile);
@@ -2056,20 +2080,24 @@ final class SceneHome {
         }
     }
 
-    private View buildDockTile(MainActivity.AppEntry a, int index, int size, float scale) {
+    private View buildDockTile(MainActivity.AppEntry a, int index, int width, int height, float scale) {
         FrameLayout tile = new FrameLayout(host);
         tile.setFocusable(true);
         tile.setClickable(true);
         tile.setLongClickable(true);
-        tile.setPivotX(size / 2f);
-        tile.setPivotY(size / 2f);
-        float rad = Math.max(dp(6), Math.round(dp(13) * scale));
+        tile.setContentDescription(a.label);
+        tile.setPivotX(width / 2f);
+        tile.setPivotY(height / 2f);
+        boolean wide = Scenes.isWideDock(host);
+        float rad = Math.max(dp(4), Math.round(dp(wide ? 7 : 13) * scale));
 
         boolean isGear = GEAR_KEY.equals(a.key);
         boolean isMore = MORE_KEY.equals(a.key);
         boolean whiteCorners = isMore;
 
-        if (isGear || isMore) {
+        if (wide) {
+            buildBannerTile(tile, a, isGear, isMore, rad, scale);
+        } else if (isGear || isMore) {
             Bitmap assetIcon = getSpecialDockIconBitmap(isGear ? "icons/System Settings.png" : "icons/Apps.png");
             if (assetIcon != null) {
                 whiteCorners = hasWhiteCorners(assetIcon);
@@ -2107,17 +2135,17 @@ final class SceneHome {
         tile.setElevation(0f);
 
         int glyphSize = Math.max(dp(14), Math.round(dp(26) * scale));
-        if (isGear && tile.getBackground() instanceof GradientDrawable) {
+        if (!wide && isGear && tile.getBackground() instanceof GradientDrawable) {
             ImageView iv = new ImageView(host);
             iv.setScaleType(ImageView.ScaleType.CENTER);
             iv.setImageBitmap(Glyphs.get("gear", glyphSize, 0xEBF4F4F6));
             tile.addView(iv, host.match());
-        } else if (isMore && tile.getBackground() instanceof GradientDrawable) {
+        } else if (!wide && isMore && tile.getBackground() instanceof GradientDrawable) {
             ImageView iv = new ImageView(host);
             iv.setScaleType(ImageView.ScaleType.CENTER);
             iv.setImageBitmap(Glyphs.get("more", glyphSize, 0xEBF4F4F6));
             tile.addView(iv, host.match());
-        } else if (!isGear && !isMore && tile.getBackground() instanceof GradientDrawable && a.icon != null) {
+        } else if (!wide && !isGear && !isMore && tile.getBackground() instanceof GradientDrawable && a.icon != null) {
             ImageView iv = new ImageView(host);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setImageDrawable(a.icon);
@@ -2126,7 +2154,7 @@ final class SceneHome {
             tile.addView(iv, host.match());
         }
 
-        Drawable focusRing = createIconFocusRingDrawable(rad, dp(2.2f), whiteCorners);
+        Drawable focusRing = createIconFocusRingDrawable(rad, dp(wide ? 1.6f : 2.2f), !wide && whiteCorners);
 
         tile.setOnFocusChangeListener((v, has) -> {
             WatchPopup popup = isGear || isMore ? null : watchPopupFor(a.pkg);
@@ -2136,8 +2164,8 @@ final class SceneHome {
                 if (popup != null) popup.onTileFocus(v, a.pkg, false);
                 onDockTileFocusForShelf(v, a, isGear, isMore, popup, false);
             }
-            v.setPivotX(v.getWidth() > 0 ? v.getWidth() / 2f : size / 2f);
-            v.setPivotY(v.getHeight() > 0 ? v.getHeight() / 2f : size / 2f);
+            v.setPivotX(v.getWidth() > 0 ? v.getWidth() / 2f : width / 2f);
+            v.setPivotY(v.getHeight() > 0 ? v.getHeight() / 2f : height / 2f);
             v.setForeground(has ? focusRing : null);
             if (has) {
                 focusedDockIdx = index;
@@ -2154,7 +2182,8 @@ final class SceneHome {
                     updateDockTooltip(v, a.label);
                 }
                 v.animate().cancel();
-                v.animate().scaleX(1.13f).scaleY(1.13f)
+                float focusScale = wide ? 1.045f : 1.13f;
+                v.animate().scaleX(focusScale).scaleY(focusScale)
                         .translationY(0f)
                         .setDuration(190).setInterpolator(MainActivity.LIFT).start();
             } else {
@@ -2191,6 +2220,55 @@ final class SceneHome {
         });
 
         return tile;
+    }
+
+    /** Native TV banners keep brand artwork intact; apps without one get a readable compact label. */
+    private void buildBannerTile(FrameLayout tile, MainActivity.AppEntry app,
+            boolean gear, boolean more, float radius, float scale) {
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(gear || more ? 0xA6222730 : 0xFF141519);
+        background.setCornerRadius(radius);
+        tile.setBackground(background);
+        tile.setOutlineProvider(host.roundedOutline(new float[]{radius}));
+        tile.setClipToOutline(true);
+        if (!gear && !more && app.banner != null) {
+            ImageView image = new ImageView(host);
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            image.setImageDrawable(app.banner);
+            tile.addView(image, host.match());
+            return;
+        }
+        LinearLayout content = new LinearLayout(host);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER);
+        int inset = Math.max(dp(2), Math.round(dp(5) * scale));
+        content.setPadding(inset, inset, inset, inset);
+        ImageView icon = new ImageView(host);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int iconSize = Math.round(dp(30) * scale);
+        if (gear || more) {
+            icon.setImageBitmap(Glyphs.get(gear ? "gear" : "apps", iconSize, Color.WHITE));
+        } else {
+            icon.setImageDrawable(app.icon);
+        }
+        content.addView(icon, new LinearLayout.LayoutParams(iconSize, iconSize));
+        if (gear || more) {
+            tile.addView(content, host.match());
+            return;
+        }
+        TextView label = new TextView(host);
+        Ui.textSize(label, Math.max(11.5f, 12f * scale));
+        label.setTypeface(Ui.font(host, "medium"));
+        label.setTextColor(Color.WHITE);
+        label.setText(app.label);
+        label.setSingleLine(true);
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        label.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        textParams.topMargin = Math.max(dp(1), Math.round(dp(4) * scale));
+        content.addView(label, textParams);
+        tile.addView(content, host.match());
     }
 
     private boolean isAnyDockTileFocused() {
@@ -2259,34 +2337,46 @@ final class SceneHome {
         host.setOtherApp(targetApp, true);
     }
 
-    static int computeDockMaxApps(android.content.Context c, int scalePct, int dockRows, boolean hasOtherApps) {
+    /** Shared geometry keeps overflow and widget clearance consistent with either dock style. */
+    private static final class DockMetrics {
+        final int tileW, tileH, gap, padH, padV, cols, available;
+
+        DockMetrics(Context context, int scalePct) {
+            float u = Ui.unit(context);
+            float scale = Math.max(50, Math.min(150, scalePct)) / 100f;
+            boolean wide = Scenes.isWideDock(context);
+            // Keep the reference's 16:9 banners, with a lower, more compact dock on a 960x540 grid.
+            tileW = Math.round((wide ? 112f : 54f) * u * scale);
+            tileH = Math.round((wide ? 63f : 54f) * u * scale);
+            gap = Math.max(Math.round(4f * u), Math.round((wide ? 8f : 10f) * u * scale));
+            padH = Math.max(Math.round((wide ? 6f : 8f) * u),
+                    Math.round((wide ? 8f : 13f) * u * scale));
+            padV = Math.max(Math.round((wide ? 4f : 6f) * u),
+                    Math.round((wide ? 6f : 10f) * u * scale));
+            available = Ui.screen(context).x - Math.round((wide ? 64f : 72f) * u) - 2 * padH;
+            cols = Math.min(12, Math.max(wide ? 3 : 4, (available + gap) / (tileW + gap)));
+        }
+    }
+
+    static int computeDockMaxApps(Context c, int scalePct, int dockRows, boolean hasOtherApps) {
         if (c == null) return 10;
-        android.graphics.Point sc = Ui.screen(c);
-        float u = Ui.unit(c);
-        float scale = Math.max(50, Math.min(150, scalePct)) / 100f;
-        int tileSize = Math.max(Math.round(26f * u), Math.round(54f * u * scale));
-        int tileGap = Math.max(Math.round(4f * u), Math.round(10f * u * scale));
-        int padH = Math.max(Math.round(8f * u), Math.round(13f * u * scale));
-        int maxDockInnerW = Math.max(tileSize * 4, sc.x - Math.round(72f * u) - 2 * padH);
-        int maxColsFit = Math.max(4, (maxDockInnerW + tileGap) / (tileSize + tileGap));
-        int cols = Math.min(12, maxColsFit);
+        DockMetrics metrics = new DockMetrics(c, scalePct);
         int rows = Math.max(1, Math.min(3, dockRows));
-        int totalSlots = cols * rows;
-        return hasOtherApps ? Math.max(1, totalSlots - 2) : Math.max(1, totalSlots - 1);
+        int controls = hasOtherApps ? 2 : 1;
+        if (Scenes.isWideDock(c) && rows == 1) {
+            // Compact Settings/Other Apps buttons leave room for another full-width app banner.
+            int width = metrics.available - controls * (metrics.tileH + metrics.gap);
+            return Math.max(1, Math.min(12 - controls,
+                    (width + metrics.gap) / (metrics.tileW + metrics.gap)));
+        }
+        return Math.max(1, metrics.cols * rows - controls);
     }
 
     private boolean showAppOnHomeDock(MainActivity.AppEntry targetApp) {
         if (targetApp == null) return false;
 
-        float scale = Scenes.getDockScaleFactor(host);
-        int tileSize = Math.max(dp(26), Math.round(dp(54) * scale));
-        int tileGap = Math.max(dp(4), Math.round(dp(10) * scale));
-        int padH = Math.max(dp(8), Math.round(dp(13) * scale));
-        int maxDockInnerW = Math.max(tileSize * 4, host.screenW - dp(72) - 2 * padH);
-        int maxColsFit = Math.max(4, (maxDockInnerW + tileGap) / (tileSize + tileGap));
-        int cols = Math.min(12, maxColsFit);
         int dockRows = Scenes.getDockRows(host);
-        int totalSlots = cols * dockRows;
+        int scalePct = Scenes.getDockScalePercent(host);
 
         List<MainActivity.AppEntry> homePool = new ArrayList<>();
         Set<String> seenPkgs = new HashSet<>();
@@ -2309,10 +2399,10 @@ final class SceneHome {
 
         // If targetApp is already in homePool beyond visible slots, check if dock already has max visible apps
         boolean alreadyInHome = homePool.contains(targetApp);
-        int visibleSlotsIfOther = Math.max(1, totalSlots - 2);
-        int visibleSlotsIfNoOther = Math.max(1, totalSlots - 1);
+        int visibleSlotsIfOther = computeDockMaxApps(host, scalePct, dockRows, true);
+        int visibleSlotsIfNoOther = computeDockMaxApps(host, scalePct, dockRows, false);
         int effectiveCountAfter = alreadyInHome ? homePool.size() : (homePool.size() + 1);
-        boolean willHaveOtherOrOverflow = otherRemaining > 0 || (effectiveCountAfter + 1 > totalSlots);
+        boolean willHaveOtherOrOverflow = otherRemaining > 0 || effectiveCountAfter > visibleSlotsIfNoOther;
         int maxAllowed = willHaveOtherOrOverflow ? visibleSlotsIfOther : visibleSlotsIfNoOther;
 
         int currentlyVisible = Math.min(homePool.size(), maxAllowed);

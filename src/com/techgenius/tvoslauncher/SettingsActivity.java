@@ -308,10 +308,15 @@ public class SettingsActivity extends Activity {
         sideTitleView.setTextColor(Color.WHITE);
         sideTitleView.setTypeface(Ui.font(this, "display"));
         sideTitleView.setLetterSpacing(-0.022f);
-        Ui.textSize(sideTitleView, 24f);
-        sideTitleView.setSingleLine(true);
+        Ui.textSize(sideTitleView, 20f);
+        sideTitleView.setMaxLines(1);
+        sideTitleView.setEllipsize(TextUtils.TruncateAt.END);
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            sideTitleView.setAutoSizeTextTypeUniformWithConfiguration(
+                    u(16), u(22), Math.max(1, u(0.5f)), android.util.TypedValue.COMPLEX_UNIT_PX);
+        }
         LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         stLp.setMarginStart(u(16));
         stLp.topMargin = u(10);
         stLp.bottomMargin = u(16);
@@ -1006,12 +1011,21 @@ public class SettingsActivity extends Activity {
                     selectSection(LOOK_SCENES, true, 1);
                 });
 
+        row(I18n.resourceString(this, R.string.interface_font_title),
+                () -> Ui.interfaceFontLabel(Ui.getInterfaceFont(this)),
+                () -> openSubMenu("interface_font"));
+
         section(I18n.resourceString(SettingsActivity.this, R.string.text_home_screen_widgets));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_home_screen_widget_settings),
                 () -> (HomeDashboard.isEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off)) + "  ›",
                 () -> openSubMenu("home_dashboard"));
 
         section(I18n.resourceString(SettingsActivity.this, R.string.text_dock));
+        if (scenesLook) {
+            row(I18n.resourceString(this, R.string.dock_style_title),
+                    () -> Scenes.dockStyleLabel(this),
+                    () -> openSubMenu("dock_style"));
+        }
         row(I18n.resourceString(SettingsActivity.this, R.string.text_dock_size),
                 () -> Scenes.dockScaleLabel(this),
                 () -> openSubMenu("dock_size"));
@@ -1740,19 +1754,23 @@ public class SettingsActivity extends Activity {
                                 : I18n.resourceString(SettingsActivity.this, R.string.text_home_button_fix_disabled));
                     }
                 });
-        row(I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_button_fix),
-                () -> ButtonMapper.isVolumeHoldFixEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off),
-                () -> {
-                    boolean next = !ButtonMapper.isVolumeHoldFixEnabled(this);
-                    ButtonMapper.setVolumeHoldFixEnabled(this, next);
-                    refreshAll();
-                    showStatusMsg(next
-                            ? I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_fix_enabled_for_tvs_wh)
-                            : I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_fix_disabled_using_nat));
-                });
-        row(I18n.resourceString(SettingsActivity.this, R.string.text_volume_button_fix_mode_28c643),
-                () -> ButtonMapper.getVolumeHoldFixModeLabel(this),
-                this::showVolumeFixModeSelectorDialog);
+        if (TclVolumePolicy.enabled()) {
+            infoNote(I18n.resourceString(this, R.string.tcl_native_volume_hint));
+        } else {
+            row(I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_button_fix),
+                    () -> ButtonMapper.isVolumeHoldFixEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off),
+                    () -> {
+                        boolean next = !ButtonMapper.isVolumeHoldFixEnabled(this);
+                        ButtonMapper.setVolumeHoldFixEnabled(this, next);
+                        refreshAll();
+                        showStatusMsg(next
+                                ? I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_fix_enabled_for_tvs_wh)
+                                : I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_fix_disabled_using_nat));
+                    });
+            row(I18n.resourceString(SettingsActivity.this, R.string.text_volume_button_fix_mode_28c643),
+                    () -> ButtonMapper.getVolumeHoldFixModeLabel(this),
+                    this::showVolumeFixModeSelectorDialog);
+        }
 
         section(I18n.resourceString(SettingsActivity.this, R.string.text_button_remapping));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_add_new_button_to_remap_e322f7),
@@ -2029,7 +2047,7 @@ public class SettingsActivity extends Activity {
     private boolean checkingLatestRelease = false;
 
     void pageUpdates() {
-        section(I18n.resourceString(SettingsActivity.this, R.string.text_updates_22906d));
+        section(I18n.resourceString(this, R.string.fork_updates_section));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_automatic_updates),
                 () -> AppUpdater.isAutoUpdateEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off),
                 () -> {
@@ -2061,7 +2079,29 @@ public class SettingsActivity extends Activity {
                 },
                 null);
 
-        infoNote(I18n.resourceString(SettingsActivity.this, R.string.text_checks_github_releases_techgenius1_tvos));
+        infoNote(I18n.resourceString(SettingsActivity.this, R.string.text_checks_github_releases_techgenius1_tvos)
+                .replace("techgenius1/tvOS-Launcher", "xDemensx/tvOS-Launcher"));
+
+        section(I18n.resourceString(this, R.string.upstream_section));
+        infoRow(I18n.resourceString(this, R.string.upstream_base_version),
+                "v" + UpstreamVersion.BASE_VERSION, null);
+        row(I18n.resourceString(this, R.string.upstream_auto_check),
+                () -> I18n.resourceString(this, UpstreamUpdates.enabled(this) ? R.string.status_on : R.string.status_off),
+                () -> {
+                    boolean enabled = !UpstreamUpdates.enabled(this);
+                    UpstreamUpdates.setEnabled(this, enabled);
+                    if (enabled) UpstreamUpdates.checkIfDue(this, success -> {
+                        if (!isFinishing() && !isDestroyed()) refreshAll();
+                    });
+                    refreshAll();
+                });
+        row(I18n.resourceString(this, R.string.upstream_check_now),
+                () -> UpstreamUpdates.summary(this),
+                () -> UpstreamUpdates.manual(this, this::refreshAll));
+        infoNote(I18n.resourceString(this, R.string.upstream_explanation));
+        if (UpstreamUpdates.enabled(this)) UpstreamUpdates.checkIfDue(this, success -> {
+            if (!isFinishing() && !isDestroyed()) refreshAll();
+        });
 
         if (!checkingLatestRelease) {
             checkingLatestRelease = true;
@@ -2541,7 +2581,11 @@ public class SettingsActivity extends Activity {
 
     private void renderSubMenu(String subId) {
         if (subId == null) return;
-        if ("dock_size".equals(subId)) {
+        if ("interface_font".equals(subId)) {
+            subMenuInterfaceFont();
+        } else if ("dock_style".equals(subId)) {
+            subMenuDockStyle();
+        } else if ("dock_size".equals(subId)) {
             subMenuDockSize();
         } else if ("home_dashboard".equals(subId)) {
             subMenuHomeDashboard();
@@ -2674,6 +2718,50 @@ public class SettingsActivity extends Activity {
         et.requestFocus();
     }
 
+    private void subMenuInterfaceFont() {
+        mainHeadView.setText(I18n.resourceString(this, R.string.interface_font_title));
+        backSubMenuRow();
+        infoNote(I18n.resourceString(this, R.string.interface_font_info));
+        for (String family : Ui.INTERFACE_FONTS) {
+            final String selected = family;
+            int hint = "google_sans".equals(family) ? R.string.interface_font_google_sans
+                    : "rubik".equals(family) ? R.string.interface_font_rubik
+                    : "manrope".equals(family) ? R.string.interface_font_manrope
+                    : "inter".equals(family) ? R.string.interface_font_inter : R.string.interface_font_nunito;
+            choiceRow(Ui.interfaceFontLabel(family),
+                    I18n.resourceString(this, hint) + "  \u00B7  "
+                            + I18n.resourceString(this, R.string.interface_font_sample),
+                    family.equals(Ui.getInterfaceFont(this)), () -> {
+                        if (selected.equals(Ui.getInterfaceFont(this))) return;
+                        Ui.setInterfaceFont(this, selected);
+                        getIntent().putExtra("page", "look").putExtra("submenu", "interface_font");
+                        recreate();
+                    });
+            // Every option shows its own real font, including Cyrillic and numbers.
+            LinearLayout option = (LinearLayout) list.getChildAt(list.getChildCount() - 1);
+            LinearLayout texts = (LinearLayout) option.getChildAt(0);
+            ((TextView) texts.getChildAt(0)).setTypeface(Ui.fontForFamily(this, family, "semibold"));
+            ((TextView) texts.getChildAt(1)).setTypeface(Ui.fontForFamily(this, family, "regular"));
+        }
+    }
+
+    private void subMenuDockStyle() {
+        mainHeadView.setText(I18n.resourceString(this, R.string.dock_style_title));
+        backSubMenuRow();
+        choiceRow(I18n.resourceString(this, R.string.dock_style_squares),
+                I18n.resourceString(this, R.string.dock_style_squares_hint),
+                !Scenes.isWideDock(this), () -> {
+                    Scenes.setDockStyle(this, Scenes.DOCK_SQUARES);
+                    rebuildMainRows();
+                });
+        choiceRow(I18n.resourceString(this, R.string.dock_style_banners),
+                I18n.resourceString(this, R.string.dock_style_banners_hint),
+                Scenes.isWideDock(this), () -> {
+                    Scenes.setDockStyle(this, Scenes.DOCK_BANNERS);
+                    rebuildMainRows();
+                });
+    }
+
     private void subMenuDockSize() {
         mainHeadView.setText(I18n.resourceString(SettingsActivity.this, R.string.text_dock_size));
         backSubMenuRow();
@@ -2697,7 +2785,9 @@ public class SettingsActivity extends Activity {
             String sub = capNote + " · " + (diff > 0
                     ? I18n.resourceString(SettingsActivity.this, R.string.settings_dock_larger_sub)
                     : (diff < 0 ? I18n.resourceString(SettingsActivity.this, R.string.text_smaller_more_compact_dock)
-                                : I18n.resourceString(SettingsActivity.this, R.string.text_standard_apple_tvos_dock_size)));
+                                : (Scenes.isWideDock(this)
+                                        ? I18n.resourceString(this, R.string.dock_style_banners)
+                                        : I18n.resourceString(SettingsActivity.this, R.string.text_standard_apple_tvos_dock_size))));
             choiceRow(label, sub, curPct == pct, () -> {
                 Scenes.setDockScalePercent(this, pct);
                 rebuildMainRows();

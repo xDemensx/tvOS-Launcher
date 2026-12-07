@@ -132,6 +132,7 @@ public final class ButtonMapper {
     }
 
     public static boolean isVolumeHoldFixEnabled(Context c) {
+        if (TclVolumePolicy.enabled()) return false;
         SharedPreferences sp = prefs(c);
         if (!sp.getBoolean("volume_hold_fix_default_on", false)) {
             sp.edit()

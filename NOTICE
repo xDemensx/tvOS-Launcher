@@ -14,3 +14,19 @@ This product includes third-party components under their own licences:
   (assets/fonts/Inter-LICENSE.txt)
 - QR Code generator library (Java) — Copyright (c) Project Nayuki — MIT License
   (src/io/nayuki/qrcodegen)
+
+- Nunito typeface - Copyright 2014 The Nunito Project Authors - SIL Open Font License 1.1
+  (assets/fonts/Nunito-LICENSE.txt)
+- Rubik typeface - Copyright 2015 The Rubik Project Authors - SIL Open Font License 1.1
+  (assets/fonts/Rubik-LICENSE.txt)
+- Manrope typeface - Copyright 2018 The Manrope Project Authors - SIL Open Font License 1.1
+  (assets/fonts/Manrope-LICENSE.txt)
+  Static 400/500/600/700 weight instances generated with fontTools from the Google Fonts sources.
+  Source commit, original download hashes and generated font hashes:
+  assets/fonts/Interface-fonts-sources.json
+
+- Google Sans typeface - Copyright 2025 The Google Sans Project Authors - SIL Open Font License 1.1
+  (assets/fonts/GoogleSans-LICENSE.txt)
+  Static 400/500/600/700 weight instances at opsz=18, GRAD=0, subset for Latin/Greek/Cyrillic
+  and common symbols. Other scripts retain Android font fallback.
+  Source commit and original/generated hashes: assets/fonts/GoogleSans-sources.json

@@ -307,3 +307,9 @@ rebuilds the interface when the family changes. The large clock's independent st
 font assets are unchanged; technical pairing codes keep their monospaced font. Bundled static
 font files work without downloads or Android variable-font APIs. Font licences/provenance are
 included under assets/fonts and NOTICE.
+
+Google Sans is also available in the interface font picker, using four static weights at the
+Google Sans optical size (opsz=18, GRAD=0). It applies to the same interface elements as the other
+families and preserves the clock's separate style. Latin/Greek/Cyrillic and common symbols are
+bundled; Android supplies fallback for other scripts. The existing saved font choice is preserved
+on update. Its OFL licence and pinned provenance are included with the app.

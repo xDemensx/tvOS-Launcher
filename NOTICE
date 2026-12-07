@@ -24,3 +24,9 @@ This product includes third-party components under their own licences:
   Static 400/500/600/700 weight instances generated with fontTools from the Google Fonts sources.
   Source commit, original download hashes and generated font hashes:
   assets/fonts/Interface-fonts-sources.json
+
+- Google Sans typeface - Copyright 2025 The Google Sans Project Authors - SIL Open Font License 1.1
+  (assets/fonts/GoogleSans-LICENSE.txt)
+  Static 400/500/600/700 weight instances at opsz=18, GRAD=0, subset for Latin/Greek/Cyrillic
+  and common symbols. Other scripts retain Android font fallback.
+  Source commit and original/generated hashes: assets/fonts/GoogleSans-sources.json

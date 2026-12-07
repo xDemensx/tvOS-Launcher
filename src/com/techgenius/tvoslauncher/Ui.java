@@ -67,7 +67,7 @@ public final class Ui {
 
     private static final java.util.concurrent.ConcurrentHashMap<String, android.graphics.Typeface> FONTS =
             new java.util.concurrent.ConcurrentHashMap<>();
-    public static final String[] INTERFACE_FONTS = {"nunito", "rubik", "manrope", "inter"};
+    public static final String[] INTERFACE_FONTS = {"google_sans", "nunito", "rubik", "manrope", "inter"};
 
     public static String getInterfaceFont(Context c) {
         return validInterfaceFont(c.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -85,6 +85,7 @@ public final class Ui {
     }
 
     public static String interfaceFontLabel(String family) {
+        if ("google_sans".equals(family)) return "Google Sans";
         if ("rubik".equals(family)) return "Rubik";
         if ("manrope".equals(family)) return "Manrope";
         if ("inter".equals(family)) return "Inter";
@@ -105,7 +106,7 @@ public final class Ui {
         String suffix = "display".equals(weight) ? "Bold"
                 : "semibold".equals(weight) ? "SemiBold"
                 : "medium".equals(weight) ? "Medium" : "Regular";
-        String name = interfaceFontLabel(family);
+        String name = "google_sans".equals(family) ? "GoogleSans" : interfaceFontLabel(family);
         return loadTypeface(c, "inter".equals(family) && "Bold".equals(suffix)
                 ? "InterDisplay-Bold" : name + "-" + suffix);
     }

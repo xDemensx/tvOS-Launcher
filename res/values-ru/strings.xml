@@ -1731,4 +1731,5 @@
     <string name="interface_font_rubik">"Спокойный и компактный"</string>
     <string name="interface_font_manrope">"Лёгкий и современный"</string>
     <string name="interface_font_inter">"Прежний шрифт интерфейса"</string>
+    <string name="interface_font_google_sans">"Геометричный и мягкий"</string>
 </resources>

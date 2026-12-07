@@ -1,0 +1,59 @@
+{
+  "repository": "https://github.com/google/fonts",
+  "commit": "4662aa00aa3cbe69de11428b65ead922c2ab9683",
+  "files": [
+    {
+      "file": "GoogleSans[GRAD,opsz,wght].ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/googlesans/GoogleSans%5BGRAD%2Copsz%2Cwght%5D.ttf",
+      "sha256": "d0a87d835a944b8b40d0e82a5651bb59ab97b936a2aeed5946eb57e7b2a3a90a",
+      "bytes": 4974940
+    },
+    {
+      "file": "OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/googlesans/OFL.txt",
+      "sha256": "2b75ef20f13d83a7514aee452c4782c20cdc9ff2dee17600f44d37a06d4fb958",
+      "bytes": 4488
+    },
+    {
+      "file": "METADATA.pb",
+      "url": "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/googlesans/METADATA.pb",
+      "sha256": "67336c3d6079a58bd18dc191493b9fdf77a9dc3a16a58492f861844297574a96",
+      "bytes": 2033
+    }
+  ],
+  "generator": {
+    "tool": "fontTools",
+    "version": "4.69.1",
+    "axes": {
+      "GRAD": 0,
+      "opsz": 18
+    },
+    "subset": "Latin, Greek, Cyrillic, combining marks, punctuation, currency and common symbols; other scripts use Android font fallback"
+  },
+  "static_instances": [
+    {
+      "file": "GoogleSans-Regular.ttf",
+      "weight": 400,
+      "bytes": 301360,
+      "sha256": "02a31b345bb48e62448232e8047f0d0df3c4576ff437f422049998e0cf899d50"
+    },
+    {
+      "file": "GoogleSans-Medium.ttf",
+      "weight": 500,
+      "bytes": 301900,
+      "sha256": "9af95eda67204f8fc41bec778c12bae4836581257a537f7bbbfbeb993e07390f"
+    },
+    {
+      "file": "GoogleSans-SemiBold.ttf",
+      "weight": 600,
+      "bytes": 301760,
+      "sha256": "cc4642e0f135a0ea869bc2356110e6851cd6be46a709d819ebef93266d1c4550"
+    },
+    {
+      "file": "GoogleSans-Bold.ttf",
+      "weight": 700,
+      "bytes": 301508,
+      "sha256": "feeb96b068dc29bed556b3f94a83bb1de2ce1dbe37eb1871c90ef6fea4369c80"
+    }
+  ]
+}

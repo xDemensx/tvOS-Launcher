@@ -2720,7 +2720,8 @@ public class SettingsActivity extends Activity {
         infoNote(I18n.resourceString(this, R.string.interface_font_info));
         for (String family : Ui.INTERFACE_FONTS) {
             final String selected = family;
-            int hint = "rubik".equals(family) ? R.string.interface_font_rubik
+            int hint = "google_sans".equals(family) ? R.string.interface_font_google_sans
+                    : "rubik".equals(family) ? R.string.interface_font_rubik
                     : "manrope".equals(family) ? R.string.interface_font_manrope
                     : "inter".equals(family) ? R.string.interface_font_inter : R.string.interface_font_nunito;
             choiceRow(Ui.interfaceFontLabel(family),

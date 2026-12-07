@@ -1746,4 +1746,5 @@
     <string name="interface_font_rubik">"Calm and compact"</string>
     <string name="interface_font_manrope">"Clean and airy"</string>
     <string name="interface_font_inter">"Original interface font"</string>
+    <string name="interface_font_google_sans">"Geometric and soft"</string>
 </resources>

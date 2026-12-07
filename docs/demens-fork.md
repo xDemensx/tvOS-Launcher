@@ -16,7 +16,7 @@ Requires JDK 17, Python 3 and Android SDK build-tools/platform 34. Use an absolu
 export RELEASE_KEYSTORE=/absolute/path/to/demens-release.jks
 # Set RELEASE_KEYSTORE_PASS privately in the shell; never commit it.
 export RELEASE_KEY_ALIAS=demens-release
-VERSION_CODE=26 VERSION_NAME=2.3.0.8 ./build-fork.sh
+VERSION_CODE=27 VERSION_NAME=2.3.0.9 ./build-fork.sh
 ```
 
 Output: `build/tvos-home.apk`. Keep the signing key and password backed up privately: all future in-place updates require the same key, package name and increasing version code.
@@ -87,3 +87,7 @@ The Spotify card reserves fixed timeline and transport rows below a weighted met
 This keeps font metrics from pushing the button circles beyond the card content bounds. The
 transport buttons are 22 design units and the timeline is 14; card dimensions and typography
 remain shared with the other dashboard widgets.
+
+Google Sans is a fifth interface option. Its four static weights use opsz=18 / GRAD=0 and contain
+Latin/Greek/Cyrillic plus common symbols; other scripts use Android fallback. See
+assets/fonts/GoogleSans-sources.json and GoogleSans-LICENSE.txt for source hashes and licensing.

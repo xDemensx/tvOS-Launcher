@@ -1754,19 +1754,23 @@ public class SettingsActivity extends Activity {
                                 : I18n.resourceString(SettingsActivity.this, R.string.text_home_button_fix_disabled));
                     }
                 });
-        row(I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_button_fix),
-                () -> ButtonMapper.isVolumeHoldFixEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off),
-                () -> {
-                    boolean next = !ButtonMapper.isVolumeHoldFixEnabled(this);
-                    ButtonMapper.setVolumeHoldFixEnabled(this, next);
-                    refreshAll();
-                    showStatusMsg(next
-                            ? I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_fix_enabled_for_tvs_wh)
-                            : I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_fix_disabled_using_nat));
-                });
-        row(I18n.resourceString(SettingsActivity.this, R.string.text_volume_button_fix_mode_28c643),
-                () -> ButtonMapper.getVolumeHoldFixModeLabel(this),
-                this::showVolumeFixModeSelectorDialog);
+        if (TclVolumePolicy.enabled()) {
+            infoNote(I18n.resourceString(this, R.string.tcl_native_volume_hint));
+        } else {
+            row(I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_button_fix),
+                    () -> ButtonMapper.isVolumeHoldFixEnabled(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off),
+                    () -> {
+                        boolean next = !ButtonMapper.isVolumeHoldFixEnabled(this);
+                        ButtonMapper.setVolumeHoldFixEnabled(this, next);
+                        refreshAll();
+                        showStatusMsg(next
+                                ? I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_fix_enabled_for_tvs_wh)
+                                : I18n.resourceString(SettingsActivity.this, R.string.text_long_press_volume_fix_disabled_using_nat));
+                    });
+            row(I18n.resourceString(SettingsActivity.this, R.string.text_volume_button_fix_mode_28c643),
+                    () -> ButtonMapper.getVolumeHoldFixModeLabel(this),
+                    this::showVolumeFixModeSelectorDialog);
+        }
 
         section(I18n.resourceString(SettingsActivity.this, R.string.text_button_remapping));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_add_new_button_to_remap_e322f7),

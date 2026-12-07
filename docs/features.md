@@ -77,6 +77,12 @@ Settings → Home → **Run setup again** repeats it. If Home is pressed mid-way
 | Anywhere | Home | Closes any overlay and goes to the first app in the dock |
 | Idle screen | Any key | Brings the Home Screen back (the press doesn't move focus) |
 
+On TCL G05 running Android 11, physical volume buttons use the TV's native policy. The
+accessibility service consumes the already handled volume copy instead of forwarding it a
+second time; it does not inject keys or adjust audio itself. Generic long-press volume fixes
+are bypassed on this firmware. Mute, navigation, synthetic keys and other devices retain their
+existing behavior. This works independently of the disabled DM Launcher.
+
 ## Status row
 
 Top right, as on tvOS:

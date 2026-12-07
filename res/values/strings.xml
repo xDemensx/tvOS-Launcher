@@ -1747,4 +1747,5 @@
     <string name="interface_font_manrope">"Clean and airy"</string>
     <string name="interface_font_inter">"Original interface font"</string>
     <string name="interface_font_google_sans">"Geometric and soft"</string>
+    <string name="tcl_native_volume_hint">"This TCL uses native volume control. No extra long-press fix is needed."</string>
 </resources>
